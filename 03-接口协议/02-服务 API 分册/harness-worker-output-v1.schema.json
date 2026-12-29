@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Harness Worker 单向输出单帧 V1",
+  "description": "仅校验单帧；字节长度、重复键、顺序、READY、唯一末帧与 EOF 由宿主的流校验负责。",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "attempt_id",
+        "claim_id",
+        "epoch"
+      ],
+      "properties": {
+        "task_id": {
+          "$ref": "#/$defs/id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/id"
+        },
+        "claim_id": {
+          "$ref": "#/$defs/id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version_id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version_id": {
+          "$ref": "#/$defs/id"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ref"
+      }
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "frame_type",
+        "run_key",
+        "sequence",
+        "kind",
+        "summary"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "frame_type": {
+          "const": "EVENT"
+        },
+        "run_key": {
+          "$ref": "#/$defs/runKey"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "kind": {
+          "enum": [
+            "READY",
+            "PROGRESS",
+            "TOOL_OBSERVED",
+            "ARTIFACT_OBSERVED"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "invocation_refs": {
+          "$ref": "#/$defs/ids"
+        },
+        "artifact_refs": {
+          "$ref": "#/$defs/artifacts"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "frame_type",
+        "run_key",
+        "state",
+        "artifact_refs",
+        "evidence_refs",
+        "reason"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "frame_type": {
+          "const": "RESULT"
+        },
+        "run_key": {
+          "$ref": "#/$defs/runKey"
+        },
+        "state": {
+          "enum": [
+            "COMPLETED",
+            "FAILED",
+            "STOPPED",
+            "UNKNOWN"
+          ]
+        },
+        "artifact_refs": {
+          "$ref": "#/$defs/artifacts"
+        },
+        "evidence_refs": {
+          "$ref": "#/$defs/ids"
+        },
+        "reason": {
+          "enum": [
+            null,
+            "PREPARE_FAILED",
+            "RUNTIME_FAILED",
+            "STOP_REQUESTED",
+            "OUTCOME_UNKNOWN"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "COMPLETED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "FAILED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "enum": [
+                  "PREPARE_FAILED",
+                  "RUNTIME_FAILED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "STOPPED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "STOP_REQUESTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "OUTCOME_UNKNOWN"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "description": "只用于结构校验，摘要为占位值，不可用于实际运行。各用例从 base 独立应用 RFC 6902 patch，profile=P0 使用 #/$defs/p0，V1 使用根 Schema。",
+  "base": {
+    "schema_version": 1,
+    "run_key": {"task_id": "task-1", "attempt_id": "attempt-1", "claim_id": "claim-1", "epoch": 1},
+    "effective_config_ref": {"id": "config-1", "version_id": "v1", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    "runtime_profile_ref": {"id": "runtime-1", "version_id": "v1", "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    "model_ref": {"id": "model-1", "version_id": "v1", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
+    "system_instruction": "按授权范围处理。", "agent_role": null, "user_instruction": "整理要点。",
+    "materials": [], "skills": [], "mcp_tools": [], "builtin_tool_keys": [], "workspace_handle": "workspace_1"
+  },
+  "cases": [
+    {"name": "单模型", "profile": "P0", "valid": true, "patch": []},
+    {"name": "只读材料", "profile": "P0", "valid": true, "patch": [{"op": "add", "path": "/materials/0", "value": {"handle": "m1", "ref": {"id": "material-1", "version_id": "v1", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}}}]},
+    {"name": "未知版本", "profile": "V1", "valid": false, "patch": [{"op": "replace", "path": "/schema_version", "value": 2}]},
+    {"name": "无纪元", "profile": "V1", "valid": false, "patch": [{"op": "remove", "path": "/run_key/epoch"}]},
+    {"name": "超出安全整数", "profile": "V1", "valid": false, "patch": [{"op": "replace", "path": "/run_key/epoch", "value": 9007199254740992}]},
+    {"name": "非法摘要", "profile": "V1", "valid": false, "patch": [{"op": "replace", "path": "/model_ref/digest", "value": "latest"}]},
+    {"name": "路径代替句柄", "profile": "V1", "valid": false, "patch": [{"op": "replace", "path": "/workspace_handle", "value": "../other"}]},
+    {"name": "明文凭据字段", "profile": "V1", "valid": false, "patch": [{"op": "add", "path": "/token", "value": "dummy"}]},
+    {"name": "嵌套越权字段", "profile": "V1", "valid": false, "patch": [{"op": "add", "path": "/model_ref/endpoint", "value": "example"}]},
+    {"name": "内置工具非空", "profile": "V1", "valid": false, "patch": [{"op": "add", "path": "/builtin_tool_keys/0", "value": "shell"}]},
+    {"name": "空角色对象", "profile": "V1", "valid": false, "patch": [{"op": "replace", "path": "/agent_role", "value": {}}]},
+    {"name": "P1 工具选集", "profile": "V1", "valid": true, "patch": [{"op": "add", "path": "/mcp_tools/0", "value": {"resource_ref": {"id": "tool-1", "version_id": "v1", "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}, "tool_keys": ["read"]}}]},
+    {"name": "P0 禁用 MCP", "profile": "P0", "valid": false, "patch": [{"op": "add", "path": "/mcp_tools/0", "value": {"resource_ref": {"id": "tool-1", "version_id": "v1", "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}, "tool_keys": ["read"]}}]}
+  ]
+}

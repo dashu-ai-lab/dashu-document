@@ -1,0 +1,172 @@
+openapi: 3.1.0
+info:
+  title: Worker 部署控制及停止证据目标契约
+  version: 1.0.0-review.2
+  description: 由现有部署运行管理边界承接。不新增部署单元、Worker 入站路由或容器管理权限。以上线前联签档为准。
+servers:
+  - url: /internal/v1
+x-review-status: JOINT_REVIEW_REQUIRED
+x-contract-profile:
+  value: P0_BG_TARGET_V1
+  authority: 原登记及任务中心持久 run_key 绑定；registration_ref 精确定位不可变登记修订、唯一 slot 与原契约档。REL-05 原登记还绑定获准宿主只读平台指令制品及完整 platform_prompt_ref；预检核对字节与摘要，不因缓存或刷新改变登记。控制和证据 HTTP 报文不增加指令字段。
+  selection: 不以最新登记、请求形状或回退选择；控制、实际门禁、停止与容量证据均保持原绑定。原登记停用或到期不阻断独立获权且原坐标可证的 CLOSE、停止、回收及查证，不复活执行。
+  requestField: false
+paths:
+  /worker-execution-control:
+    put:
+      operationId: applyWorkerExecutionControl
+      x-permission-action: worker.execution-control.apply
+      security: [{taskControlWrite: [], serviceMTLS: []}]
+      description: >-
+        仅任务中心直达原部署域。租户与环境取受信身份，核对原登记、泳道、Worker、后端和完整执行坐标。
+        按原坐标及 revision 幂等，先持久化再受理。首版本为 1；许可版本须连续，CLOSE 允许跨版本且永久优先。
+        分别保留最后已应用的 PREPARE 创建资格与 EXECUTE 决定。EXECUTE 在绑定本地唯一不可变实例前仅待应用，不刷新创建资格；原创建许可过期且不能合法完成绑定时封闭并按原意图查证，不重建。
+        收到 CLOSE 或独立到期即封闭；宿主失联时部署方独立停止原实例、持久取证并安全保护必要待交付内容后才清理，未证保留占位。
+        权威期限按 Worker API §4.2 计算，不由到达时间或重投延长；同版本同内容重投不重新执行。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Control'}
+      responses:
+        '200':
+          description: 原决定已持久受理，不证明门禁已开启、停止或容量回收。
+          headers: {Cache-Control: {required: true, schema: {const: no-store}}}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data]
+                properties:
+                  code: {const: 0}
+                  message: {const: success}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [control, accepted_at]
+                    properties:
+                      control: {$ref: '#/components/schemas/Control'}
+                      accepted_at: {type: string, format: date-time}
+        default:
+          description: 400 参数错误；401/403 身份或作用域拒绝；409 版本冲突、封闭、过期或许可缺序；503 权威不可用。未知不授执行许可。
+          headers: {Cache-Control: {required: true, schema: {const: no-store}}}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data]
+                properties: {code: {type: integer, minimum: 100000}, message: {type: string}, data: {type: 'null'}}
+  /worker-execution-evidence:
+    get:
+      operationId: readWorkerExecutionEvidence
+      x-permission-action: worker.execution-evidence.read
+      security: [{taskEvidenceRead: [], serviceMTLS: []}]
+      description: 仅任务中心独立查证身份。租户、环境取受信调用方上下文；按完整坐标读取部署权威的原实例或创建封闭事实。不写、不停止实例、不做实时扫描，不授执行许可。证据源不完整而作用域可确认时返回 UNKNOWN；权威读取不可用返回 503，不伪造无实例事实。
+      parameters:
+        - {name: task_id, in: query, required: true, schema: {$ref: '#/components/schemas/Id'}}
+        - {name: attempt_id, in: query, required: true, schema: {$ref: '#/components/schemas/Id'}}
+        - {name: claim_id, in: query, required: true, schema: {$ref: '#/components/schemas/Id'}}
+        - {name: epoch, in: query, required: true, schema: {$ref: '#/components/schemas/Epoch'}}
+      responses:
+        '200':
+          description: 原坐标的观测及独立容量事实
+          headers: {Cache-Control: {required: true, schema: {const: no-store}}}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data]
+                properties:
+                  code: {const: 0}
+                  message: {const: success}
+                  data: {$ref: '#/components/schemas/Evidence'}
+        default:
+          description: 请求错误、拒绝或不可见、权威不可用。不确认停止或容量释放。
+          headers: {Cache-Control: {required: true, schema: {const: no-store}}}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data]
+                properties: {code: {type: integer, minimum: 100000}, message: {type: string}, data: {type: 'null'}}
+components:
+  securitySchemes:
+    serviceMTLS: {type: mutualTLS}
+    taskControlWrite: {type: http, scheme: bearer, description: 仅登记任务中心的部署控制专用受众，不得用于证据读取}
+    taskEvidenceRead: {type: http, scheme: bearer, description: 部署证据只读专用受众，仅登记的任务中心身份}
+  schemas:
+    Id: {type: string, minLength: 1}
+    NullableId: {type: [string, 'null'], minLength: 1}
+    Epoch: {type: integer, minimum: 1, maximum: 9007199254740991}
+    Control:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, environment_ref, lane_ref, worker_ref, registration_ref, backend, task_id, attempt_id, claim_id, epoch, revision, decision]
+      properties:
+        tenant_id: {$ref: '#/components/schemas/Id'}
+        environment_ref: {$ref: '#/components/schemas/Id'}
+        lane_ref: {$ref: '#/components/schemas/Id'}
+        worker_ref: {$ref: '#/components/schemas/Id'}
+        registration_ref:
+          $ref: '#/components/schemas/Id'
+          description: 全局唯一不可变登记修订引用，绑定原 revision、slot 和 P0_BG_TARGET_V1；不查 latest，预检刷新不改变此引用。
+        backend: {enum: [DOCKER_GVISOR, KUBERNETES_GVISOR]}
+        task_id: {$ref: '#/components/schemas/Id'}
+        attempt_id: {$ref: '#/components/schemas/Id'}
+        claim_id: {$ref: '#/components/schemas/Id'}
+        epoch: {$ref: '#/components/schemas/Epoch'}
+        revision: {$ref: '#/components/schemas/Epoch'}
+        decision: {enum: [PREPARE, EXECUTE, CLOSE]}
+        expires_at: {type: string, format: date-time, description: 原租约截止，不得超过权威提交时刻加 90 秒}
+        effective_until: {type: string, format: date-time, description: 任务与租约截止取早，EXECUTE 再取原委托截止；不得晚于 expires_at}
+      if: {properties: {decision: {const: CLOSE}}}
+      then: {not: {anyOf: [{required: [expires_at]}, {required: [effective_until]}]}}
+      else: {required: [expires_at, effective_until]}
+    Evidence:
+      description: 部署运行管理方独立出证。RUNNING、STOPPED 均须有可信原 backend、实例 UID 和证据；STOPPED 须证明原实例进程树退出且出口已封闭。NEVER_CREATED 必须带原登记 backend，UID 为 null，须证明原坐标不可逆封闭且从未提交创建；即使登记前崩溃也须拒绝迟到创建。UNKNOWN 表示原作用域可定位但证据不足，原 UID、backend 可为 null；不释放容量、不再派。任何停止或未创建证明均不代替独立容量证明。
+      type: object
+      additionalProperties: false
+      required: [tenant_id, environment_ref, task_id, attempt_id, claim_id, epoch, backend, instance_uid, state, observed_at, evidence_ref, capacity_state, capacity_evidence_ref]
+      properties:
+        tenant_id: {$ref: '#/components/schemas/Id'}
+        environment_ref: {$ref: '#/components/schemas/Id'}
+        task_id: {$ref: '#/components/schemas/Id'}
+        attempt_id: {$ref: '#/components/schemas/Id'}
+        claim_id: {$ref: '#/components/schemas/Id'}
+        epoch: {$ref: '#/components/schemas/Epoch'}
+        backend: {enum: [DOCKER_GVISOR, KUBERNETES_GVISOR, null]}
+        instance_uid: {$ref: '#/components/schemas/NullableId'}
+        state: {enum: [RUNNING, STOPPED, NEVER_CREATED, UNKNOWN]}
+        observed_at: {type: string, format: date-time}
+        evidence_ref: {$ref: '#/components/schemas/NullableId'}
+        capacity_state: {enum: [PENDING, RELEASED, UNKNOWN]}
+        capacity_evidence_ref: {$ref: '#/components/schemas/NullableId'}
+      allOf:
+        - if: {properties: {state: {enum: [RUNNING, STOPPED]}}}
+          then:
+            properties:
+              backend: {type: string}
+              instance_uid: {$ref: '#/components/schemas/Id'}
+              evidence_ref: {$ref: '#/components/schemas/Id'}
+        - if: {properties: {state: {const: NEVER_CREATED}}}
+          then:
+            properties:
+              backend: {type: string}
+              instance_uid: {type: 'null'}
+              evidence_ref: {$ref: '#/components/schemas/Id'}
+        - if: {properties: {state: {const: UNKNOWN}}}
+          then:
+            properties:
+              evidence_ref: {type: 'null'}
+        - if: {properties: {capacity_state: {const: RELEASED}}}
+          then:
+            properties:
+              state: {enum: [STOPPED, NEVER_CREATED]}
+              capacity_evidence_ref: {$ref: '#/components/schemas/Id'}
+          else:
+            properties:
+              capacity_evidence_ref: {type: 'null'}

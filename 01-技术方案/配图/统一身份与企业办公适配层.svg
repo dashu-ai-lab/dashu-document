@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="690" viewBox="0 0 1080 690" role="img" aria-labelledby="title desc">
+  <title id="title">统一身份与企业办公适配层</title>
+  <desc id="desc">企业办公平台通过统一连接器接入身份服务和事件消息适配；身份服务、事件消息适配与企业权限审批服务协同。个人微信仅保留待评估的有限协作路径，不进入员工认证链。身份服务向资源中心和两类执行引擎提供统一身份接入，消息与审批能力支持任务中心及协作工作台。各连接线均不交叉。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#416080"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif; fill:#111827; }
+    .group { fill:#edf4fc; stroke:#d5e2f1; stroke-width:1.5; }
+    .card { fill:#fff; stroke:#ccd9e8; stroke-width:1.4; }
+    .heading { font-size:19px; font-weight:600; text-anchor:middle; }
+    .copy { font-size:16px; fill:#41566f; text-anchor:middle; }
+    .section { font-size:19px; font-weight:600; fill:#185fa8; }
+    .wire { fill:none; stroke:#416080; stroke-width:2; stroke-linejoin:round; }
+    .arrow { marker-end:url(#arrow); }
+    .optional { stroke-dasharray:7 6; }
+  </style>
+  <rect width="1080" height="690" fill="#ffffff"/>
+  <rect x="28" y="24" width="5" height="31" rx="2.5" fill="#2067ad"/>
+  <text x="48" y="48" font-size="27" font-weight="600">统一身份与企业办公适配层</text>
+
+  <!-- 外部办公平台 -->
+  <rect class="card" x="64" y="72" width="300" height="70" rx="10"/>
+  <rect class="card optional" x="716" y="72" width="300" height="70" rx="10"/>
+  <text class="heading" x="214" y="98">企业办公平台</text>
+  <text class="copy" x="214" y="124">飞书、企业微信、钉钉</text>
+  <text class="heading" x="866" y="98">个人微信</text>
+  <text class="copy" x="866" y="124">仅评估有限协作场景</text>
+
+  <!-- 统一适配层和大树内部能力的边界 -->
+  <rect class="group" x="28" y="165" width="1024" height="276" rx="14"/>
+  <text class="section" x="540" y="193" text-anchor="middle">统一身份与企业办公适配层</text>
+  <rect class="group" x="28" y="479" width="1024" height="160" rx="14"/>
+  <text class="section" x="48" y="506">大树内部能力</text>
+
+  <!-- 连接线独立布线，箭头只表示逻辑接入方向 -->
+  <path class="wire arrow" d="M214 142 V218"/>
+  <path class="wire optional arrow" d="M866 142 V218"/>
+  <path class="wire" d="M364 254 H716"/>
+  <path class="wire" d="M214 290 V332"/>
+  <path class="wire" d="M364 368 H424"/>
+  <path class="wire" d="M760 290 V368 H656"/>
+  <path class="wire arrow" d="M214 404 V522"/>
+  <path class="wire arrow" d="M866 290 V541"/>
+  <path class="wire" d="M540 404 V577 H716"/>
+
+  <!-- 身份、连接器、消息和审批组件 -->
+  <rect class="card" x="64" y="218" width="300" height="72" rx="10"/>
+  <text class="heading" x="214" y="261">三家企业平台连接器</text>
+  <rect class="card" x="716" y="218" width="300" height="72" rx="10"/>
+  <text class="heading" x="866" y="261">统一事件与消息适配</text>
+  <rect class="card" x="64" y="332" width="300" height="72" rx="10"/>
+  <text class="heading" x="214" y="359">Identity 身份服务</text>
+  <text class="copy" x="214" y="384">身份映射、会话与凭证</text>
+  <rect class="card" x="424" y="332" width="232" height="72" rx="10"/>
+  <text class="heading" x="540" y="375">企业权限与审批服务</text>
+
+  <!-- 内部使用方 -->
+  <rect class="card" x="64" y="522" width="300" height="102" rx="10"/>
+  <text class="heading" x="214" y="546">统一身份接入</text>
+  <text class="copy" x="214" y="569">大树客户端资源中心</text>
+  <text class="copy" x="214" y="591">Harness 自主任务</text>
+  <text class="copy" x="214" y="613">大树工作流引擎</text>
+  <rect class="card" x="716" y="541" width="300" height="72" rx="10"/>
+  <text class="heading" x="866" y="584">任务中心与协作工作台</text>
+
+  <path class="wire" d="M48 665 H84"/>
+  <text x="95" y="670" font-size="15" fill="#41566f">能力协作关系</text>
+  <path class="wire arrow" d="M264 665 H300"/>
+  <text x="311" y="670" font-size="15" fill="#41566f">逻辑接入方向</text>
+  <path class="wire optional arrow" d="M480 665 H516"/>
+  <text x="527" y="670" font-size="15" fill="#41566f">待评估协作（不进入员工认证链）</text>
+</svg>

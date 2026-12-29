@@ -1,0 +1,1830 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "研发协作与项目验收交接私有候选（局部机器契约）",
+    "version": "1.0.0-review",
+    "description": "仅覆盖已明确的十项操作；不是完整宿主 OpenAPI，不登记路由、不授权、不部署。带 x-review-gaps 的 Schema 为联签草案，不用于生成生产客户端。正式公开协议 V1.0.10 不变。"
+  },
+  "servers": [
+    {
+      "url": "https://rd.internal.example",
+      "description": "评审占位地址"
+    }
+  ],
+  "security": [
+    {
+      "mtls": [],
+      "delegatedIdentity": []
+    }
+  ],
+  "x-review-status": "UNSIGNED",
+  "x-excluded": [
+    "任务中心原操作查询、换版续办与审批查询：复用权威分册，交接细节待联签",
+    "项目成员与资源关系、需求生命周期：分页、响应类型或路径未全部固定",
+    "审批决定、开发启动与公开投影：复用现行权威契约，不复制"
+  ],
+  "paths": {
+    "/internal/v1/requirements/{requirement_id}/spec-bindings": {
+      "post": {
+        "operationId": "createSpecBinding",
+        "x-domain": "rd",
+        "x-design-source": "研发协作域 API §2",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "1–128 ASCII；重放先重新验权，同键异参 409002，未知结果按原键与原输入摘要查证"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SpecBinding"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "201 只在对象持久且可读时返回，Location 指向本域持久对象；BFF 仅重写有对应公开操作的地址"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecBindingRequest"
+              }
+            }
+          }
+        },
+        "x-review-gaps": [
+          "Git 对象 ID 由源核验，不以正则替代",
+          "绑定摘要规范化字节规则待联签"
+        ]
+      }
+    },
+    "/internal/v1/requirements/{requirement_id}/spec-bindings/{binding_id}": {
+      "get": {
+        "operationId": "getSpecBinding",
+        "x-domain": "rd",
+        "x-design-source": "研发协作域 API §2",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "binding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SpecBinding"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/internal/v1/requirements/{requirement_id}/trace-relations": {
+      "post": {
+        "operationId": "recordTraceRelation",
+        "x-domain": "rd",
+        "x-design-source": "研发协作域 API §3",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "1–128 ASCII；重放先重新验权，同键异参 409002，未知结果按原键与原输入摘要查证"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TraceRelation"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraceRelation"
+              }
+            }
+          }
+        },
+        "x-review-gaps": [
+          "relation.ref 类型及证据类条件必填细则待联签",
+          "原关系响应是否包含额外标识待确认"
+        ]
+      }
+    },
+    "/internal/v1/requirements/{requirement_id}/traceability": {
+      "get": {
+        "operationId": "getPrivateTraceability",
+        "x-domain": "rd",
+        "x-design-source": "研发协作域 API §3",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "requirement_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "delivery_round",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PositiveInt"
+            }
+          },
+          {
+            "name": "binding_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Traceability"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-review-gaps": [
+          "分页与当前候选选择规则待联签"
+        ]
+      }
+    },
+    "/internal/v1/projects": {
+      "post": {
+        "operationId": "createNativeProject",
+        "x-domain": "project",
+        "x-design-source": "项目空间模块 API §3.1",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "1–128 ASCII；重放先重新验权，同键异参 409002，未知结果按原键与原输入摘要查证"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ProjectCreated"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "权威生成的带引号强标签，绑定同一对象与修订；不是权限证明，不替代 version_id 或内容摘要"
+              },
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "201 只在对象持久且可读时返回，Location 指向本域持久对象；BFF 仅重写有对应公开操作的地址"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProject"
+              }
+            }
+          }
+        },
+        "x-review-gaps": [
+          "short/text 字符上限由公共约定联签确认"
+        ]
+      }
+    },
+    "/internal/v1/projects/{project_id}/requirements/{requirement_id}/acceptance-requests": {
+      "post": {
+        "operationId": "submitRequirementAcceptance",
+        "x-domain": "project",
+        "x-design-source": "项目空间模块 API §3.9",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "1–128 ASCII；重放先重新验权，同键异参 409002，未知结果按原键与原输入摘要查证"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "单个带引号强 ETag，绑定同一需求与修订；不接受 *、W/ 弱标签或标签列表；缺头 400002、失配 412001"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AcceptanceCreated"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "权威生成的带引号强标签，绑定同一对象与修订；不是权限证明，不替代 version_id 或内容摘要"
+              },
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "201 只在对象持久且可读时返回，Location 指向本域持久对象；BFF 仅重写有对应公开操作的地址"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptanceSubmit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/projects/{project_id}/requirements/{requirement_id}/acceptance-requests/{submission_id}": {
+      "get": {
+        "operationId": "getAcceptanceSubmission",
+        "x-domain": "project",
+        "x-design-source": "项目空间模块 API §3.9",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "submission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AcceptanceReceipt"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-review-gaps": [
+          "原请求定位字段全集待确认"
+        ]
+      }
+    },
+    "/internal/v1/projects/{project_id}/requirements/{requirement_id}/acceptance-requests/{submission_id}/inputs": {
+      "get": {
+        "operationId": "getAcceptanceInputs",
+        "x-domain": "project",
+        "x-design-source": "项目空间模块 API §3.9",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "submission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AcceptanceInputs"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-review-gaps": [
+          "acceptance_owner_ref 精确类型待审批域确认"
+        ]
+      }
+    },
+    "/internal/v1/rd-task-acceptances": {
+      "post": {
+        "operationId": "acceptRdTask",
+        "x-domain": "task-center",
+        "x-design-source": "任务中心 API §5A；公开 V1.0.10 类型复用",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "1–128 ASCII；重放先重新验权，同键异参 409002，未知结果按原键与原输入摘要查证"
+          }
+        ],
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "202": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TaskAccepted"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "202 仅受理：Location 指向原操作权威查询入口，所属宿主待联签"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RdTaskAcceptance"
+              }
+            }
+          }
+        },
+        "x-review-gaps": [
+          "原操作查询与换版续办仍待联签"
+        ],
+        "servers": [
+          {
+            "url": "https://task.internal.example",
+            "description": "评审占位地址"
+          }
+        ]
+      }
+    },
+    "/internal/v1/requirements/{requirement_id}/reviews": {
+      "post": {
+        "operationId": "requestPrivateRequirementReview",
+        "x-domain": "task-center",
+        "x-design-source": "任务中心 API §5A；公开 V1.0.10 类型复用",
+        "parameters": [
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "1–128 ASCII；重放先重新验权，同键异参 409002，未知结果按原键与原输入摘要查证"
+          }
+        ],
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "201": {
+            "description": "权威成功回执；不表示批准或验收通过",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": 0
+                    },
+                    "message": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Approval"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "201 只在对象持久且可读时返回，Location 指向本域持久对象；BFF 仅重写有对应公开操作的地址"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "x-review-gaps": [
+          "审批查询 Location 所属宿主、责任范围多审批聚合及原键恢复待联签"
+        ],
+        "servers": [
+          {
+            "url": "https://task.internal.example",
+            "description": "评审占位地址"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "mtls": {
+        "type": "mutualTLS"
+      },
+      "delegatedIdentity": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "受信服务身份或员工委托；具体受众按动作联签"
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "Digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "PositiveInt": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "Ref": {
+        "type": "object",
+        "required": [
+          "id",
+          "version_id",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "digest": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpecBindingRequest": {
+        "type": "object",
+        "required": [
+          "requirement_version_id",
+          "requirement_revision",
+          "task_id",
+          "spec",
+          "design",
+          "tasks",
+          "evidence",
+          "primary_service_ref",
+          "repository_id",
+          "baseline_commit",
+          "paths",
+          "review_scope_ref"
+        ],
+        "properties": {
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_revision": {
+            "$ref": "#/components/schemas/PositiveInt"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "design": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            }
+          },
+          "primary_service_ref": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "repository_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "baseline_commit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "review_scope_ref": {
+            "$ref": "#/components/schemas/Ref"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpecBinding": {
+        "type": "object",
+        "required": [
+          "requirement_version_id",
+          "requirement_revision",
+          "task_id",
+          "spec",
+          "design",
+          "tasks",
+          "evidence",
+          "primary_service_ref",
+          "repository_id",
+          "baseline_commit",
+          "paths",
+          "review_scope_ref",
+          "binding_id",
+          "requirement_id",
+          "binding_digest"
+        ],
+        "properties": {
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_revision": {
+            "$ref": "#/components/schemas/PositiveInt"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "design": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            }
+          },
+          "primary_service_ref": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "repository_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "baseline_commit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "review_scope_ref": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "binding_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "binding_digest": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TraceRelation": {
+        "type": "object",
+        "required": [
+          "source_event_id",
+          "requirement_version_id",
+          "binding_id",
+          "task_id",
+          "delivery_round",
+          "attempt_id",
+          "relation",
+          "occurred_at"
+        ],
+        "properties": {
+          "source_event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "binding_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "delivery_round": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositiveInt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relation": {
+            "type": "object",
+            "required": [
+              "kind",
+              "ref"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "TASK",
+                  "APPROVAL",
+                  "COMMIT",
+                  "PR",
+                  "CHECK",
+                  "TEST",
+                  "ARTIFACT",
+                  "ACCEPTANCE"
+                ]
+              },
+              "ref": {
+                "$ref": "#/components/schemas/Ref"
+              },
+              "evidence_ref": {
+                "$ref": "#/components/schemas/Ref"
+              }
+            },
+            "additionalProperties": false
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Traceability": {
+        "type": "object",
+        "required": [
+          "requirement_id",
+          "requirement_version_id",
+          "binding_id",
+          "task_id",
+          "delivery_round",
+          "spec",
+          "evidence",
+          "task_ids",
+          "approval_ids",
+          "completeness",
+          "missing_kinds"
+        ],
+        "properties": {
+          "requirement_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "binding_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delivery_round": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositiveInt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "ref",
+                "digest",
+                "binding_id",
+                "delivery_round",
+                "attempt_id"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "COMMIT",
+                    "REVIEW",
+                    "TEST",
+                    "ACCEPTANCE",
+                    "ARTIFACT",
+                    "DEPLOYMENT",
+                    "INDEX"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_.:-]+$"
+                },
+                "digest": {
+                  "$ref": "#/components/schemas/Digest"
+                },
+                "binding_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "delivery_round": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PositiveInt"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "attempt_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "task_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "approval_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "NOT_READY",
+              "INCOMPLETE",
+              "COMPLETE"
+            ]
+          },
+          "missing_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateProject": {
+        "type": "object",
+        "required": [
+          "name",
+          "team_ref"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "team_ref": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectCreated": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "revision",
+          "my_role"
+        ],
+        "properties": {
+          "project_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/PositiveInt"
+          },
+          "my_role": {
+            "const": "OWNER"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AcceptanceSubmit": {
+        "type": "object",
+        "required": [
+          "submission_id",
+          "reason"
+        ],
+        "properties": {
+          "submission_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      },
+      "AcceptanceCreated": {
+        "type": "object",
+        "required": [
+          "submission_id",
+          "requirement_id",
+          "requirement_version_id",
+          "approval_id",
+          "revision"
+        ],
+        "properties": {
+          "submission_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requirement_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "approval_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/PositiveInt"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AcceptanceReceipt": {
+        "type": "object",
+        "required": [
+          "submission_id",
+          "requirement_id",
+          "requirement_version_id",
+          "status",
+          "approval_id",
+          "revision"
+        ],
+        "properties": {
+          "submission_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requirement_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_RECONCILIATION",
+              "ACCEPTED",
+              "INVALIDATED",
+              "REJECTED"
+            ]
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/PositiveInt"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AcceptanceInputs": {
+        "type": "object",
+        "required": [
+          "input_ref",
+          "requirement_version_id",
+          "criteria_digest",
+          "task_ids",
+          "delivery_round",
+          "candidate_refs",
+          "evidence_refs",
+          "acceptance_owner_ref"
+        ],
+        "properties": {
+          "input_ref": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "criteria_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "task_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "delivery_round": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositiveInt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidate_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            }
+          },
+          "acceptance_owner_ref": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TaskAccepted": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "operation_id",
+          "status"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "status": {
+            "enum": [
+              "QUEUED",
+              "ACCEPTED"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RdTaskAcceptance": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "requirement_id",
+          "requirement_version_id",
+          "requirement_revision",
+          "primary_service_ref",
+          "repository_id",
+          "base_commit",
+          "paths",
+          "runtime_config_ref",
+          "execution_mode"
+        ],
+        "properties": {
+          "project_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "requirement_revision": {
+            "$ref": "#/components/schemas/PositiveInt"
+          },
+          "primary_service_ref": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "repository_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "base_commit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "runtime_config_ref": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "execution_mode": {
+            "type": "string",
+            "enum": [
+              "LOCAL",
+              "BACKGROUND"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReviewRequest": {
+        "type": "object",
+        "required": [
+          "binding_id",
+          "binding_digest",
+          "reason"
+        ],
+        "properties": {
+          "binding_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "binding_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      },
+      "Approval": {
+        "type": "object",
+        "required": [
+          "id",
+          "object_id",
+          "object_version",
+          "input_digest",
+          "action",
+          "status",
+          "expires_at",
+          "allowed_actions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "object_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "object_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "input_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "RETURNED",
+              "WITHDRAWN",
+              "EXPIRED"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "allowed_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            },
+            "maxItems": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "按领域公共约定返回非零业务码；未知写入不换键",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "code",
+                "message",
+                "data"
+              ],
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "not": {
+                    "const": 0
+                  },
+                  "minimum": 100000,
+                  "maximum": 999999,
+                  "description": "仅使用平台统一错误码规范 V1.2 已登记六位十进制整数；同步错误码前三位与实际 HTTP 状态一致；不自造编号，不为匹配编号改 HTTP 状态"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "null"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/Cache-Control"
+          }
+        },
+        "x-error-table": [
+          "400 / 400001、400002、400003：结构错误、缺参或条件头、值或范围非法（含弱标签、通配符、多值 If-Match）；修正输入后重新确认，不以修改后的输入重放旧键",
+          "401 / 401001、401002：身份无效或过期，必带 WWW-Authenticate: Bearer；405 方法不支持无正文并带 Allow，不新增数字错误码",
+          "403 / 403001、404 / 404001：当前权限被拒绝或对象不可见；不推断未执行，撤权后不使用旧回执绕过",
+          "409 / 409001、409002：状态不允许或同键异参；停止重放，按原键与原输入摘要查证，不自动换键",
+          "412 / 412001：单个强 If-Match 与当前修订失配；回读详情后重新确认，不沿用旧条件",
+          "429 / 429001、429002，500 / 500001，503 / 503001–503004，504 / 504001：限流、内部错误、授权或其他必需依赖不可用、提交或上游未决；写入结果未知先查证，读取失败不作空结果"
+        ],
+        "x-note": "本表为机器稿共享错误线规，不替代接口规范 V1.3 §3.1 要求的逐接口错误表与典型失败响应；该两项仍为冻结前必补项"
+      }
+    },
+    "headers": {
+      "X-Request-ID": {
+        "description": "一次同步请求的关联号，响应头必带；可信同步链透传，异步边界重新生成；不是身份、权限或幂等凭证",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "Cache-Control": {
+        "description": "所有适用响应固定 no-store",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      }
+    }
+  },
+  "x-catalog-gaps": [
+    "主分册 §2/§2.2 共 12 项宿主目录，本机器稿仅覆盖其中 5 项；其余 7 项以模块附件为字段及报文唯一正文",
+    "验收提交三项 submitRequirementAcceptance/getAcceptanceSubmission/getAcceptanceInputs 有机器稿与项目空间附件 §3.9 正文，但主分册 §2 目录未列；冻结前由责任域补条目或明确排除，不视为已登记装配",
+    "acceptRdTask/requestPrivateRequirementReview 属任务中心跨域交接描述（x-domain: task-center，独立评审地址），不并入 dashu-rd 宿主装配目录"
+  ],
+  "x-review-recommendations": {
+    "status": "送审口径（RC-J04），不是责任域签认；x-review-gaps 原 10 条与 x-review-status: UNSIGNED 保持不变，逐项销项按 RC-G1～RC-G5 门禁办理",
+    "items": [
+      {
+        "operationId": "createSpecBinding",
+        "gap": "Git 对象 ID 由源核验，不以正则替代",
+        "recommendation": "commit_sha/baseline_commit 由 Git 权威回读完整对象 ID，机器稿不补正则；已补 maxLength 256 与对端一致",
+        "signoff": "研发协作、Git/成果"
+      },
+      {
+        "operationId": "createSpecBinding",
+        "gap": "绑定摘要规范化字节规则待联签",
+        "recommendation": "摘要由权威计算：固定字段顺序、路径排序去重、Ref 三元组固定字节序后 sha256；字节规则由研发协作与任务中心签认，不改字段",
+        "signoff": "研发协作、任务中心"
+      },
+      {
+        "operationId": "recordTraceRelation",
+        "gap": "relation.ref 类型及证据类条件必填细则待联签",
+        "recommendation": "ref 固定 Ref 三元组且所有 kind 已由 required 覆盖；证据类另用 evidence_ref，不新增条件必填分支",
+        "signoff": "研发协作、审批"
+      },
+      {
+        "operationId": "recordTraceRelation",
+        "gap": "原关系响应是否包含额外标识待确认",
+        "recommendation": "不新增字段，200 原关系与 source_event_id 已足以按原键查证",
+        "signoff": "研发协作、任务中心"
+      },
+      {
+        "operationId": "getPrivateTraceability",
+        "gap": "分页与当前候选选择规则待联签",
+        "recommendation": "limit 默认 50、1–100，next_cursor 绑定主体/范围/查询/水位；省略查询参数按项目/任务权威定当前对象，不取最新时间；私有扩展分页与公开 5 字段投影分开",
+        "signoff": "研发协作、控制面"
+      },
+      {
+        "operationId": "createNativeProject",
+        "gap": "short/text 字符上限由公共约定联签确认",
+        "recommendation": "沿用项目空间附件 §1：short 1–256、text 1–4096；机器稿已补 name/description 上限",
+        "signoff": "项目空间、接口规范"
+      },
+      {
+        "operationId": "getAcceptanceSubmission",
+        "gap": "原请求定位字段全集待确认",
+        "recommendation": "以 submission_id + 租户/环境/主体 + If-Match 修订为全集，不新增定位字段",
+        "signoff": "项目空间、审批"
+      },
+      {
+        "operationId": "getAcceptanceInputs",
+        "gap": "acceptance_owner_ref 精确类型待审批域确认",
+        "recommendation": "暂用 Id（1–128 ASCII），需专用结构时由审批域提出并另评审",
+        "signoff": "审批、项目空间"
+      },
+      {
+        "operationId": "acceptRdTask",
+        "gap": "原操作查询与换版续办仍待联签",
+        "recommendation": "复用任务中心权威 /internal/v1/task-operations/{operation_id} 与既有续办规则，不新建入口",
+        "signoff": "任务中心"
+      },
+      {
+        "operationId": "requestPrivateRequirementReview",
+        "gap": "审批查询 Location 所属宿主、责任范围多审批聚合及原键恢复待联签",
+        "recommendation": "201 Location 指向审批权威 Approval 查询入口；多审批由任务中心按责任范围聚合，项目负责人仅协调；原键恢复沿用权威",
+        "signoff": "审批、任务中心"
+      }
+    ]
+  }
+}
