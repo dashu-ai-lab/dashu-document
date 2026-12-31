@@ -1,6 +1,6 @@
 # 大树 Harness Worker API 接口详细设计-正式版-V1.0
 
-> 部署单元 `dashu-harness-worker`。2026-12-28 按项目确认转正式版 V1.0，**仅为 Harness Worker API 的设计定稿**，作为后续实现、联签与验收的现行设计基线；原节号与逐接口定义保留，字段、报文和状态仍以各权威分册为唯一详细正文。Worker 是主动领取的隔离执行器，不注册面向桌面、控制面或任务中心的业务 HTTP 入站 API。本文统一描述其消费接口及内部执行适配契约。核心后台时序以[总体方案 V3.5 图 2B](<../../01-现行技术方案/大树总体技术方案-正式版-V3.5.md>)为基准；图中标为候选／待联签的后台动作不因本分册定稿而注册或启用。
+> 部署单元 `dashu-harness-worker`。2026-12-28 按项目确认转正式版 V1.0，**仅为 Harness Worker API 的设计定稿**，作为后续实现、联签与验收的现行设计基线；原节号与逐接口定义保留，字段、报文和状态仍以各权威分册为唯一详细正文。Worker 是主动领取的隔离执行器，不注册面向桌面、控制面或任务中心的业务 HTTP 入站 API。本文统一描述其消费接口及内部执行适配契约。核心后台时序以[总体方案 V3.5 图 2B](<../../01-技术方案/大树总体技术方案-正式版-V3.5.md>)为基准；图中标为候选／待联签的后台动作不因本分册定稿而注册或启用。
 
 **定稿范围与启用状态（本节为全篇状态解释的权威）：**
 
@@ -8,11 +8,11 @@
 |---|---|---|
 | §1–§2 消费接口目录、目标档／兼容稿分档、Header、参数、报文及跨服务交接 | 纳入正式 V1.0 设计基线；`P0_BG_TARGET_V1` 为唯一目标档，旧兼容形状不是目标档降级路径 | 各权威分册及机器契约仍待联签；机器稿文件名中的 `review`/`target` 为历史稳定文件坐标，不代表已联签或可部署；不新增 Worker 入站或公开路由 |
 | §3 内部运行协议、沙箱管理内部语义、单向帧与领域报告规则 | 内部设计基线定稿 | 具体 Go/Rust 签名、运行时客户端及证据线规尚未冻结；不据此宣称能力已启用 |
-| §4 后台执行契约档、联签包与首期时间档、部署承接、控制交接及首次出站顺序 | 设计规则、20 秒出口保护与 40 秒停止交付预留的期限候选、联签门禁定稿；`BG-J01–BG-J05` 仍为[已封版的文档候选版](<../../openspec/changes/archive/2026-12-27-harness-worker-api/design.md#joint-sign-off>)，不写成责任域结论 | 逐环境登记、双后端复验、20/40 秒实测、`REL-05` 及 `BG-S27`–`BG-S31` 仍待完成；候选默认禁用，未测不放行 |
+| §4 后台执行契约档、联签包与首期时间档、部署承接、控制交接及首次出站顺序 | 设计规则、20 秒出口保护与 40 秒停止交付预留的期限候选、联签门禁定稿；`BG-J01–BG-J05` 仍为[已封版的文档候选版](<../../../openspec/changes/archive/2026-12-27-harness-worker-api/design.md#joint-sign-off>)，不写成责任域结论 | 逐环境登记、双后端复验、20/40 秒实测、`REL-05` 及 `BG-S27`–`BG-S31` 仍待完成；候选默认禁用，未测不放行 |
 | §5 验收状态与联签反例 | 设计侧验收判据定稿 | 静态判例不替代真实联验；实际路由、SDK、角色分层、受信出站、执行中取消、真实成果及计量仍按 P0-BG 逐项联调 |
 | 控制面公开 `/api/v2` W1 目录 V1.0.10 | 按既有正式协议不变，仅作公开投影核验 | 不新增公开路由或正式操作；后台正式契约未冻结、未启用 |
 
-本次定版不改变 §1–§5 既有正文、操作目录、字段与示例，不改变 W1 V1.0.10 公开目录、旧试点或兼容稿，也不改变 §4 契约档锁定与 C02.3 选档规则；已明确的设计不因待会签标记重新选择目标协议，原评审记录中的待会签、候选及待确认标记对上表已定稿范围仅表示尚待实现接线或真实验证。设计定稿不代表 `BG-J01–BG-J05` 责任域签认、契约冻结、真实联验、候选启用、路由注册或生产放行；`P0_BG_TARGET_V1` 的 D1–D18、逐环境登记及门禁仍按[归档材料](<../../openspec/changes/archive/2026-12-27-harness-worker-api/design.md#joint-sign-off>)执行，增量规格未合并进 `openspec/specs/`，主规格基线不变。实质性接口变更须另行评审并通过 OpenSpec 管理。
+本次定版不改变 §1–§5 既有正文、操作目录、字段与示例，不改变 W1 V1.0.10 公开目录、旧试点或兼容稿，也不改变 §4 契约档锁定与 C02.3 选档规则；已明确的设计不因待会签标记重新选择目标协议，原评审记录中的待会签、候选及待确认标记对上表已定稿范围仅表示尚待实现接线或真实验证。设计定稿不代表 `BG-J01–BG-J05` 责任域签认、契约冻结、真实联验、候选启用、路由注册或生产放行；`P0_BG_TARGET_V1` 的 D1–D18、逐环境登记及门禁仍按[归档材料](<../../../openspec/changes/archive/2026-12-27-harness-worker-api/design.md#joint-sign-off>)执行，增量规格未合并进 `openspec/specs/`，主规格基线不变。实质性接口变更须另行评审并通过 OpenSpec 管理。
 
 ## 1. 任务中心消费接口
 
@@ -34,7 +34,7 @@ Worker 以真实工作负载身份、租户、环境、lane、短期动作受众
 | --- | --- | --- | --- |
 | `Authorization` | — | 是 | Worker 工作负载短期 `Bearer`，受众 `workerRuntime`，不替代领取窗口凭据。 |
 | `Idempotency-Key` | — | 是 | 原领取请求键；目标档绑定窗口前缀。 |
-| `X-Worker-Claim-Admission` | — | 目标档必填／兼容稿可选 | 绑定原 Workload mTLS 叶证书及登记的短期窗口凭据。[后台目标机器稿](<../../../dashu-ai-services/task/dashu-task/openapi.worker-task-background-target-v1-review.yaml>)要求必填；[任务协调兼容机器稿](<../../../dashu-ai-services/task/dashu-task/openapi.task-coordination-v1-review.yaml>)仅保留可选形状，不是目标档降级路径。 |
+| `X-Worker-Claim-Admission` | — | 目标档必填／兼容稿可选 | 绑定原 Workload mTLS 叶证书及登记的短期窗口凭据。[后台目标机器稿](<../../../dashu-task/openapi.worker-task-background-target-v1-review.yaml>)要求必填；[任务协调兼容机器稿](<../../../dashu-task/openapi.task-coordination-v1-review.yaml>)仅保留可选形状，不是目标档降级路径。 |
 | `traceparent` | — | 否 | 链路追踪上下文。 |
 | `tracestate` | — | 否 | 链路追踪扩展状态。 |
 | `X-Request-ID` | — | 否 | 请求关联标识。 |
@@ -1167,7 +1167,7 @@ Content-Type: application/json
 
 ## 3. 本部署单元内部运行协议
 
-[Harness Worker 技术方案 §3.1–3.3](<../../01-现行技术方案/Harness Worker 技术方案-正式版-V1.0.md#harness-adapter-contract>) 是 Go 可信宿主、Node.js 一次性执行入口及 Harness Runtime 的唯一目标内部契约（2026-12-26 Harness Worker 技术方案正式版 V1.0 已定版，本接口分册的跨服务签认及实际验收独立进行）：一次 JSON 执行描述输入，逐行 JSON 单向事件及最多一个最终结果输出；由可信 Sandbox Runtime 停止原实例。取消原自研双向 JSON-RPC 握手、启动请求关联及取消 RPC；官方 SDK 原生协议不变。`run_key=(task_id,attempt_id,claim_id,epoch)` 及锁定配置绑定全部输入、输出与实例；断流或未知不重传、不另启。版本、实际就绪、大小、事件序号、角色分层、工具门禁、停止证明详见主方案。不新增公开 API 或任务中心操作 ID。
+[Harness Worker 技术方案 §3.1–3.3](<../../01-技术方案/Harness Worker 技术方案-正式版-V1.0.md#harness-adapter-contract>) 是 Go 可信宿主、Node.js 一次性执行入口及 Harness Runtime 的唯一目标内部契约（2026-12-26 Harness Worker 技术方案正式版 V1.0 已定版，本接口分册的跨服务签认及实际验收独立进行）：一次 JSON 执行描述输入，逐行 JSON 单向事件及最多一个最终结果输出；由可信 Sandbox Runtime 停止原实例。取消原自研双向 JSON-RPC 握手、启动请求关联及取消 RPC；官方 SDK 原生协议不变。`run_key=(task_id,attempt_id,claim_id,epoch)` 及锁定配置绑定全部输入、输出与实例；断流或未知不重传、不另启。版本、实际就绪、大小、事件序号、角色分层、工具门禁、停止证明详见主方案。不新增公开 API 或任务中心操作 ID。
 
 ### 3.1 沙箱管理内部契约（目标评审增量）
 
@@ -1425,7 +1425,7 @@ Content-Type: application/json
 
 ### 4.1 联签包及首期时间档（2026-12-26，期限交接 2026-12-27 修订，候选）
 
-对应机器稿：[任务中心后台目标档](<../../../dashu-ai-services/task/dashu-task/openapi.worker-task-background-target-v1-review.yaml>)、[Identity 签发与验真](<../../../dashu-ai-services/access/dashu-identity/openapi.worker-background-target-v1-review.yaml>)、[部署控制与停止证据](<openapi.worker-deployment-evidence-v1-review.yaml>)、[执行输入](<harness-worker-input-v1.schema.json>)及[输入夹具](<harness-worker-input-v1.fixtures.json>)、[单向帧](<harness-worker-output-v1.schema.json>)。Identity 和部署方的新操作均为私有候选，Worker 不增加监听。现有兼容报文不变；目标 Identity 授权交接增加期限条件字段，不新增路由。不能把机器稿视为已联签或可部署的服务。
+对应机器稿：[任务中心后台目标档](<../../../dashu-task/openapi.worker-task-background-target-v1-review.yaml>)、[Identity 签发与验真](<../../../dashu-identity/openapi.worker-background-target-v1-review.yaml>)、[部署控制与停止证据](<openapi.worker-deployment-evidence-v1-review.yaml>)、[执行输入](<harness-worker-input-v1.schema.json>)及[输入夹具](<harness-worker-input-v1.fixtures.json>)、[单向帧](<harness-worker-output-v1.schema.json>)。Identity 和部署方的新操作均为私有候选，Worker 不增加监听。现有兼容报文不变；目标 Identity 授权交接增加期限条件字段，不新增路由。不能把机器稿视为已联签或可部署的服务。
 
 | 边界 | P0-BG 联调起始值（不是生产承诺） | 到期或证据不足 |
 |---|---|---|
@@ -1690,7 +1690,7 @@ Cache-Control: no-store
 
 ### 4.4 控制面交接：P0-BG 首次出站顺序与签认项（推荐，待联签）
 
-首次出站操作与方向见 [Worker 技术方案 §2](<../../01-现行技术方案/Harness Worker 技术方案-正式版-V1.0.md#2-唯一正常流程与异常闭环>)；本节只列联签门禁。沿用 `P0_BG_TARGET_V1` 及 §4.1 的期限候选，不增路由或新的签发档位。控制面只负责公开任务受理与查询；以下私有调用不经 BFF。正式入口启用仍须逐环境登记并完成联合签认与真实联验。
+首次出站操作与方向见 [Worker 技术方案 §2](<../../01-技术方案/Harness Worker 技术方案-正式版-V1.0.md#2-唯一正常流程与异常闭环>)；本节只列联签门禁。沿用 `P0_BG_TARGET_V1` 及 §4.1 的期限候选，不增路由或新的签发档位。控制面只负责公开任务受理与查询；以下私有调用不经 BFF。正式入口启用仍须逐环境登记并完成联合签认与真实联验。
 
 | 门禁 | 建议顺序和权威证据 | 失败或结果未知 |
 |---|---|---|

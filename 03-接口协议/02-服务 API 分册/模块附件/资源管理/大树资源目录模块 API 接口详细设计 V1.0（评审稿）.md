@@ -3222,8 +3222,8 @@ Cache-Control: no-store
 
 | 评审 OpenAPI 文件（旧工程路径） | 方法与路径 |
 |---|---|
-| [openapi.resource-catalog-v1-review.yaml](<../../../../../dashu-ai-services/resource/dashu-resource/openapi.resource-catalog-v1-review.yaml>) | `GET /resources`<br/>`POST /resources`<br/>`GET /resources/{resource_id}`<br/>`PATCH /resources/{resource_id}`<br/>`POST /resources/{resource_id}/transfers`<br/>`POST /resources/{resource_id}/transfer-fulfillments`<br/>`GET /resources/{resource_id}/relations`<br/>`GET /versions/{version_id}/dependencies`<br/>`GET /catalog` |
-| [openapi.resource-versions-v1-review.yaml](<../../../../../dashu-ai-services/governance/dashu-governance/openapi.resource-versions-v1-review.yaml>) | `GET /resources/{resource_id}/versions`<br/>`POST /resources/{resource_id}/versions`<br/>`GET /resources/{resource_id}/versions/{version_id}`<br/>`PATCH /resources/{resource_id}/versions/{version_id}`<br/>`POST /resources/{resource_id}/versions/{version_id}/seal` |
+| [openapi.resource-catalog-v1-review.yaml](<../../../../../dashu-resource/openapi.resource-catalog-v1-review.yaml>) | `GET /resources`<br/>`POST /resources`<br/>`GET /resources/{resource_id}`<br/>`PATCH /resources/{resource_id}`<br/>`POST /resources/{resource_id}/transfers`<br/>`POST /resources/{resource_id}/transfer-fulfillments`<br/>`GET /resources/{resource_id}/relations`<br/>`GET /versions/{version_id}/dependencies`<br/>`GET /catalog` |
+| [openapi.resource-versions-v1-review.yaml](<../../../../../dashu-resource/openapi.resource-versions-v1-review.yaml>) | `GET /resources/{resource_id}/versions`<br/>`POST /resources/{resource_id}/versions`<br/>`GET /resources/{resource_id}/versions/{version_id}`<br/>`PATCH /resources/{resource_id}/versions/{version_id}`<br/>`POST /resources/{resource_id}/versions/{version_id}/seal` |
 
 运维查证复用公共约定中的 `GET /internal/v1/diagnostic-links`，仅返回本域获准事实。
 

@@ -273,7 +273,7 @@ Content-Type: application/json
 
 | 评审 OpenAPI 文件（旧工程路径） | 方法与路径 |
 |---|---|
-| [openapi.integration-v1-review.yaml](<../../../../../dashu-ai-services/governance/dashu-governance/openapi.integration-v1-review.yaml>) | `GET /connections`<br/>`POST /connections`<br/>`GET /connections/{connection_id}`<br/>`PATCH /connections/{connection_id}`<br/>`POST /connections/{connection_id}/checks`<br/>`GET /delivery-bindings/{binding_id}/pipeline-candidates`<br/>`GET /resources/{resource_id}/review-context` |
+| [openapi.integration-v1-review.yaml](<../../../../../dashu-integration/openapi.integration-v1-review.yaml>) | `GET /connections`<br/>`POST /connections`<br/>`GET /connections/{connection_id}`<br/>`PATCH /connections/{connection_id}`<br/>`POST /connections/{connection_id}/checks`<br/>`GET /delivery-bindings/{binding_id}/pipeline-candidates`<br/>`GET /resources/{resource_id}/review-context` |
 
 `getWorkspaceLink` 为旧映射表残留，不在当前 68 项消费者基线中；不迁为目标接口，历史参考原 §7.2。
 

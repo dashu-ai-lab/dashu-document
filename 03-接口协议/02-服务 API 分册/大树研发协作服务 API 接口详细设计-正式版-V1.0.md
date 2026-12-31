@@ -13,7 +13,7 @@
 
 本次定版不改变 §1–§4 既有正文、目录、字段与示例，不改变三份模块附件的评审稿状态、公共约定、控制面 V1.0.10 及 2026-12-25 范围调整；已明确的设计不因待联签标记重新选择目标协议。设计定稿不代表责任域联签、契约冻结、候选启用、路由注册、真实联验或生产放行。实质性接口变更须另行评审并通过 OpenSpec 管理。
 
-> `dashu-rd` 是物理服务的统一 HTTP 契约主分册。原领域分册归入模块附件，在同一宿主下装配，字段及报文唯一正文保留在对应附件。原评审接口和新候选均不等于实际路由已上线。遵循[技术主方案](<../../01-现行技术方案/大树研发协作服务技术方案-正式版-V1.0.md>)、[公共约定](<大树领域服务 API 公共约定-正式版-V1.0.md>)及[公开控制面协议](<../01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>)。
+> `dashu-rd` 是物理服务的统一 HTTP 契约主分册。原领域分册归入模块附件，在同一宿主下装配，字段及报文唯一正文保留在对应附件。原评审接口和新候选均不等于实际路由已上线。遵循[技术主方案](<../../01-技术方案/大树研发协作服务技术方案-正式版-V1.0.md>)、[公共约定](<大树领域服务 API 公共约定-正式版-V1.0.md>)及[公开控制面协议](<../01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>)。
 
 > **2026-12-25 范围调整：** 首期仅装配项目空间、规格和追溯接口。旧索引附件中的全部候选路由及 `startIndexRun` 集中索引协调均延期，不纳入首期冻结/注册/验收。已有公开接口兼容或退出另行评审；不得把旧索引成功语义改成本地搜索成功。执行环境按需检索不依赖本服务索引 API。项目与 CODE 关联的增删查及条件写候选见项目管理 API §3.9，联签后冻结。
 
@@ -26,7 +26,7 @@
 - 私有接口默认 `/internal/v1`，`GET /catalog` 等原生特殊入口按各自线规。成功/错误为平台三字段信封，真实 HTTP 状态、`X-Request-ID`、`Cache-Control: no-store`、401/405 和条件头遵循公共约定。201/202 的 `Location` 按具体契约指向持久创建的对象或已受理操作的权威查询入口；研发协作只为自身持有的对象提供查询。不能伪造 ID 或将 202 当执行成功。
 - 写命令 `Idempotency-Key`、适用强 ETag、源字段、枚举及拒绝报文以详细附件为准；未知结果沿原键查证。同一宿主的 `GET /internal/v1/diagnostic-links?domain=...` 为单一诊断入口，按逻辑模块精确验权，不聚合扫库。
 
-远程研发交办沿用任务中心受理与结果回读边界。群聊入口不直接调用 Git；项目管理提供项目及资源关系，研发协作只提供规格、获准范围引用及追溯，不新增缓存、推送或分支写入的公开路由。锁定仓库、基准 Commit、目标分支、推送操作及远端确认引用属于任务执行和交付边界，具体报文待联合冻结。见[研发协作主方案 §4.2–4.3](<../../01-现行技术方案/大树研发协作服务技术方案-正式版-V1.0.md>)。
+远程研发交办沿用任务中心受理与结果回读边界。群聊入口不直接调用 Git；项目管理提供项目及资源关系，研发协作只提供规格、获准范围引用及追溯，不新增缓存、推送或分支写入的公开路由。锁定仓库、基准 Commit、目标分支、推送操作及远端确认引用属于任务执行和交付边界，具体报文待联合冻结。见[研发协作主方案 §4.2–4.3](<../../01-技术方案/大树研发协作服务技术方案-正式版-V1.0.md>)。
 
 ## 2. 宿主路由装配：项目管理与研发协作分域
 
@@ -95,7 +95,7 @@
 | `GET /internal/v1/projects/{project_id}/requirements/{requirement_id}/acceptance-requests/{submission_id}` · `getAcceptanceSubmission` | §3.9 验收回执私有候选；目录缺项待联签 |
 | `GET /internal/v1/projects/{project_id}/requirements/{requirement_id}/acceptance-requests/{submission_id}/inputs` · `getAcceptanceInputs` | §3.9 审批只读输入私有候选；目录缺项待联签 |
 
-`acceptRdTask`、`requestPrivateRequirementReview` 保持 `x-domain: task-center` 与独立评审地址，仅作跨域交接描述；与[任务中心 API 正式版](<大树任务中心 API 接口详细设计-正式版-V1.0.md>) §5A 目录的 `startDevTask`／`requestRequirementReview` 标识映射、审批查询 `Location` 所属宿主仍待联签。机器稿 `x-catalog-gaps`、`x-review-gaps`（8 块 10 条）与 `x-review-status: UNSIGNED` 保持原状态；本轮补齐共享公共响应头、已登记六位错误码与 HTTP 状态映射、成功 `message=success`、写命令 `Idempotency-Key` 1–128 ASCII、强 `If-Match` 说明及 `201/202` 的 `Location` 语义，均属评审稿表达收敛，不改变路径、操作标识或字段语义。[接口规范 V1.3](<../../02-约束与规范/03 - 接口与事件设计规范 V1.3.md>) §3.1 的逐接口错误表与典型失败响应、完整内部 OpenAPI 与双向契约测试仍为冻结前必补项。设计侧逐字段裁决、方案／协议问题清单、时序同步台账与门禁移交见 [research-api 设计](<../../openspec/changes/archive/2026-12-28-research-api/design.md>)；静态核对不替代责任域联签、`P0-12` 真实联验或生产放行。
+`acceptRdTask`、`requestPrivateRequirementReview` 保持 `x-domain: task-center` 与独立评审地址，仅作跨域交接描述；与[任务中心 API 正式版](<大树任务中心 API 接口详细设计-正式版-V1.0.md>) §5A 目录的 `startDevTask`／`requestRequirementReview` 标识映射、审批查询 `Location` 所属宿主仍待联签。机器稿 `x-catalog-gaps`、`x-review-gaps`（8 块 10 条）与 `x-review-status: UNSIGNED` 保持原状态；本轮补齐共享公共响应头、已登记六位错误码与 HTTP 状态映射、成功 `message=success`、写命令 `Idempotency-Key` 1–128 ASCII、强 `If-Match` 说明及 `201/202` 的 `Location` 语义，均属评审稿表达收敛，不改变路径、操作标识或字段语义。[接口规范 V1.3](<../../02-约束规范/03 - 接口与事件设计规范 V1.3.md>) §3.1 的逐接口错误表与典型失败响应、完整内部 OpenAPI 与双向契约测试仍为冻结前必补项。设计侧逐字段裁决、方案／协议问题清单、时序同步台账与门禁移交见 [research-api 设计](<../../../openspec/changes/archive/2026-12-28-research-api/design.md>)；静态核对不替代责任域联签、`P0-12` 真实联验或生产放行。
 
 **跨域交接标识映射（RC-J01 送审口径，不是签认）。** 机器稿交接稿局部 `operationId` 与[任务中心 API 正式版](<大树任务中心 API 接口详细设计-正式版-V1.0.md>)目录标识一一对应，互不改名、不合并、不投影公开路由；映射供双向契约测试与时序标注使用，启用条件仍待联合签认。
 
@@ -104,7 +104,7 @@
 | `acceptRdTask` | `startDevTask`（§5A 私有候选） | `POST /internal/v1/rd-task-acceptances` | `x-domain: task-center` 与独立评审地址；`202` 的 `Location` 沿用 `/internal/v1/task-operations/{operation_id}` |
 | `requestPrivateRequirementReview` | `requestRequirementReview` | `POST /internal/v1/requirements/{requirement_id}/reviews` | 审批 201 的 `Location` 指向审批权威 `Approval` 查询入口，所属宿主仍待签认 |
 
-**逐接口线规送审清单（RC-J03，冻结前必补项）。** 按[接口规范 V1.3](<../../02-约束与规范/03 - 接口与事件设计规范 V1.3.md>) §3.1 的固定模板「每接口单独一节：逐项 Header 表 → Path/Query/Body 分别字段表 → 按 HTTP 状态的响应头/Body 表 → 错误表（HTTP 状态、已登记六位错误码、触发条件、调用方动作）→ 完整请求、成功响应与一个典型失败响应示例」分批补齐；错误码只取附件与[错误码规范 V1.2](<../../02-约束与规范/05 - 平台统一错误码规范 V1.2.md>)已登记值，不自造编号、不为匹配编号改 HTTP 状态。
+**逐接口线规送审清单（RC-J03，冻结前必补项）。** 按[接口规范 V1.3](<../../02-约束规范/03 - 接口与事件设计规范 V1.3.md>) §3.1 的固定模板「每接口单独一节：逐项 Header 表 → Path/Query/Body 分别字段表 → 按 HTTP 状态的响应头/Body 表 → 错误表（HTTP 状态、已登记六位错误码、触发条件、调用方动作）→ 完整请求、成功响应与一个典型失败响应示例」分批补齐；错误码只取附件与[错误码规范 V1.2](<../../02-约束规范/05 - 平台统一错误码规范 V1.2.md>)已登记值，不自造编号、不为匹配编号改 HTTP 状态。
 
 | 分批 | 接口范围 | 必补重点 | 责任方 |
 |---|---|---|---|

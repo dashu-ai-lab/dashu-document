@@ -4,13 +4,13 @@
 
 > 接纳保护补充约定：`ACCEPTANCE` 只返回完整性证据，不阻止清理。任务中心另按原决定申请精确版本保护，终态与决定同事务；成果服务只有在查到该持久决定已收口后才释放保护。该交换线规待联合冻结，不计入现有操作清单，不经员工读权接口。父版本传递来源及后台空来源出证规则见主方案 §6.1.1。
 
-> [A0 独立 OpenSpec 评审稿](<../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/api.md>)覆盖 W1 单根 JSON、后台小文本，以及 08–14 读取与访问候选。该稿为新编评审材料，已于 2026-12-28 按设计交付封版归档，不是历史原稿或全域线规；归档不等于契约冻结、实施准入或生产放行，实施准入仍按联签门禁。
+> [A0 独立 OpenSpec 评审稿](<../../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/api.md>)覆盖 W1 单根 JSON、后台小文本，以及 08–14 读取与访问候选。该稿为新编评审材料，已于 2026-12-28 按设计交付封版归档，不是历史原稿或全域线规；归档不等于契约冻结、实施准入或生产放行，实施准入仍按联签门禁。
 
 **物理部署归属（收敛定案）：** 统一成果 `dashu-artifact`。本文是逻辑领域 API 分册，不代表独立进程或域名。组内调用经应用端口，外部按宿主地址和领域动作路由；方法、业务路径、字段、状态、幂等范围及业务事实归属不变。受众按宿主与动作联合冻结，不能通过同部署绕过授权。共用监听器的诊断入口须按公共约定明确目标领域。
 
-- 评审材料：[覆盖和缺口台账](<../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/api.md>)、[A0 OpenAPI 3.1 评审子集](<../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/artifact-service.openapi.draft.yaml>)；均不代表全域线规完成。
-- [技术方案](<../../01-现行技术方案/大树统一成果服务技术方案-正式版-V1.0.md>)
-- 基准时序：[总体方案 V3.5 图 2B](<../../01-现行技术方案/大树总体技术方案-正式版-V3.5.md>)（成果读链与终态接纳）
+- 评审材料：[覆盖和缺口台账](<../../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/api.md>)、[A0 OpenAPI 3.1 评审子集](<../../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/artifact-service.openapi.draft.yaml>)；均不代表全域线规完成。
+- [技术方案](<../../01-技术方案/大树统一成果服务技术方案-正式版-V1.0.md>)
+- 基准时序：[总体方案 V3.5 图 2B](<../../01-技术方案/大树总体技术方案-正式版-V3.5.md>)（成果读链与终态接纳）
 
 ## 接口目录
 
@@ -35,7 +35,7 @@
 
 成果服务在创建、每段上传、封存受理和后台最终提交前分别调用 [Engine API §4.5.3.1](<大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>) 的独立只读证据端，另核验任务中心当前资格。只按原绑定、实际持有者及原意图核验，拒绝跨阶段复用；失租、撤权、过期或证据缺失停止推进。已在途操作按原键只读查证，不能以拒绝准入推断未写。此端不属于成果服务的入站目录。
 
-操作 07 `GET /internal/v1/artifact-commitments` 的 `FACT` 与 `ACCEPTANCE` 语义见[成果技术方案](<../../01-现行技术方案/大树统一成果服务技术方案-正式版-V1.0.md>)及 Engine §4.5.3。根引用为原 `proof.root_result_ref` 对应的确切 `version_id`。下文提供 W1 WORKFLOW/RELEASE 首条链路和接纳保护三项交换报文。[W1 单根 JSON 候选机器稿](<../../openspec/changes/archive/2026-12-27-workflow-engine-api/openapi.artifact-workflow-w1-review.yaml>)仅核验本节明确的报文形状，不注册运行路由；A14 形状仍以任务中心 WORKFLOW 候选为准。此子集不替代全域 A0 归档、完整 OpenAPI、权限登记、联验或冻结。
+操作 07 `GET /internal/v1/artifact-commitments` 的 `FACT` 与 `ACCEPTANCE` 语义见[成果技术方案](<../../01-技术方案/大树统一成果服务技术方案-正式版-V1.0.md>)及 Engine §4.5.3。根引用为原 `proof.root_result_ref` 对应的确切 `version_id`。下文提供 W1 WORKFLOW/RELEASE 首条链路和接纳保护三项交换报文。[W1 单根 JSON 候选机器稿](<../../../openspec/changes/archive/2026-12-27-workflow-engine-api/openapi.artifact-workflow-w1-review.yaml>)仅核验本节明确的报文形状，不注册运行路由；A14 形状仍以任务中心 WORKFLOW 候选为准。此子集不替代全域 A0 归档、完整 OpenAPI、权限登记、联验或冻结。
 
 ### 原写入关闭与查证（W1 联签候选）
 
@@ -199,7 +199,7 @@ Authorization: Bearer <task-hold-read>
 
 ## A0 08–14 读取、逻辑头与内容访问（待联签）
 
-详见[A0 评审台账 §A0 08–14](<../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/api.md#a0-0814>)及同目录机器稿。08–10 只返回授权元数据，11 由任务中心独立决定并按原 head 比较，12 绑定原版本及设备，13–14 由受管内容源逐次核权。控制面 19–21 不增加路由，不能以普通运行详情、旧票据或当前 head 代替原版本。治理验真、原键查证、设备证明与 HTTP 例外待联签。
+详见[A0 评审台账 §A0 08–14](<../../../openspec/changes/archive/2026-12-28-implement-unified-artifact-service/api.md#a0-0814>)及同目录机器稿。08–10 只返回授权元数据，11 由任务中心独立决定并按原 head 比较，12 绑定原版本及设备，13–14 由受管内容源逐次核权。控制面 19–21 不增加路由，不能以普通运行详情、旧票据或当前 head 代替原版本。治理验真、原键查证、设备证明与 HTTP 例外待联签。
 
 ## 控制面消费归属
 

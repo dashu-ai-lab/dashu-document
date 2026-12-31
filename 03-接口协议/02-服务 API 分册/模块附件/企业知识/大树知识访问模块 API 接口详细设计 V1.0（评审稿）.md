@@ -459,6 +459,6 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 
 | 目标评审 OpenAPI | 方法与路径 |
 |---|---|
-| [openapi.knowledge-v1-review.yaml](<../../../../../dashu-ai-services/knowledge/dashu-knowledge/openapi.knowledge-v1-review.yaml>) | `POST /knowledge/retrievals`<br/>`GET /knowledge/citations/{citation_id}` |
+| [openapi.knowledge-v1-review.yaml](<../../../../../dashu-knowledge/openapi.knowledge-v1-review.yaml>) | `POST /knowledge/retrievals`<br/>`GET /knowledge/citations/{citation_id}` |
 
 运维查证复用公共约定中的 `GET /internal/v1/diagnostic-links`，仅返回本域获准事实。

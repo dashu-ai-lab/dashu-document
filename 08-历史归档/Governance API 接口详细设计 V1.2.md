@@ -1,6 +1,6 @@
 # Governance API 接口详细设计 V1.2
 
-> **2026-12-25 归档｜仅供历史对照，不再维护为现行契约。** 综合 Governance 已退出目标架构。下文保留拆分前报文、历史接口与迁移证据；其中「目标」「优先适用」等为当时口径，不得作为新服务路由、请求受众、客户端或 OpenAPI 生成依据。现行目标请查阅[领域服务 API 公共约定与索引](<../03-接口与协议/02-服务 API 分册/大树领域服务 API 公共约定-正式版-V1.0.md>)及各独立服务契约。文档归档不表示旧运行链路已停用。
+> **2026-12-25 归档｜仅供历史对照，不再维护为现行契约。** 综合 Governance 已退出目标架构。下文保留拆分前报文、历史接口与迁移证据；其中「目标」「优先适用」等为当时口径，不得作为新服务路由、请求受众、客户端或 OpenAPI 生成依据。现行目标请查阅[领域服务 API 公共约定与索引](<../03-接口协议/02-服务 API 分册/大树领域服务 API 公共约定-正式版-V1.0.md>)及各独立服务契约。文档归档不表示旧运行链路已停用。
 
 
 **状态：V1.2 控制面消费者走查修订稿；未发布、未冻结、未通过真实联调。** 内部仍使用 `/internal/v1`。以第 7 章收敛清单和公共约定作为后续设计输入；第 1 章资源目录（14 项）及第 6 章知识访问（2 项）已收敛为独立详细契约（仍待冻结）；第 3 章的调用计量／对账与只读投影已有独立评审契约，第 2、4、5 章和批准后调额旧稿保留供对照，凡被第 7 章替换的字段、路径、示例不再是目标契约，不得直接据此生成客户端或 OpenAPI。
@@ -11,7 +11,7 @@
 
 ### 2026-12-21 工作流引擎演进修订（优先适用）
 
-根据本地[大树总体技术方案 V3.5](<../01-现行技术方案/大树总体技术方案-正式版-V3.5.md>)与[大树工作流引擎技术方案 V1.0](<../01-现行技术方案/大树工作流引擎技术方案-正式版-V1.0.md>)，**移除 Governance 对完整 Dify 的专属运行集成职责，不删除运行与集成通用模块，也不将工作流定义、节点执行或插件运行迁入 Governance。** 第 5.3–5.5 节为被替换的历史草案，不得实施或作为目标 OpenAPI 生成依据；目标契约见 §5.0。本文其他位置的 `DIFY` 引擎/渠道/连接类型、Dify 节点及厂商运行引用仅为旧契约对照，目标工作流执行身份、运行引用与渠道统一采用大树工作流语义，精确枚举与字段经下一轮消费者映射定版。禁止直接重解释历史 DIFY 记录或静默切换执行端。
+根据本地[大树总体技术方案 V3.5](<../01-技术方案/大树总体技术方案-正式版-V3.5.md>)与[大树工作流引擎技术方案 V1.0](<../01-技术方案/大树工作流引擎技术方案-正式版-V1.0.md>)，**移除 Governance 对完整 Dify 的专属运行集成职责，不删除运行与集成通用模块，也不将工作流定义、节点执行或插件运行迁入 Governance。** 第 5.3–5.5 节为被替换的历史草案，不得实施或作为目标 OpenAPI 生成依据；目标契约见 §5.0。本文其他位置的 `DIFY` 引擎/渠道/连接类型、Dify 节点及厂商运行引用仅为旧契约对照，目标工作流执行身份、运行引用与渠道统一采用大树工作流语义，精确枚举与字段经下一轮消费者映射定版。禁止直接重解释历史 DIFY 记录或静默切换执行端。
 
 已有 P0 HARNESS/BACKGROUND/LOCAL、资源目录、审批、额度、计量、知识以及 Git/CI 集成契约继续执行，不因本次方向变更删除。当前 OpenAPI 与实现中的旧枚举须在专项详细契约完成后，与路由、客户端及测试一起收敛；目标工作流按独立引擎契约实施，未通过验证不开放生产入口。
 
@@ -5384,7 +5384,7 @@ X-Request-ID: req_seq01
 #### 5.0.1 WORKFLOW 受理、派发与读回（现有根任务接口的增量）
 
 - **正式运行：** 仅控制面 `POST /api/v2/workflow-instances` 对外新建标准流程；复用本服务 §4.1 `POST /internal/v1/tasks` 的 WORKFLOW 分支，OPEN 分支及 Harness 的 `claim_id`、领取/续约接口不改。服务端从模板、绑定、发布权威读回确切 `workflow_id,version_id,definition_digest,manifest_digest,release_ref`；调用方不能自填这些字段。原子建立流程实例、根任务、独立受理操作以及相互关联，或以可恢复的持久受理意图实现同等单次语义；未建立可读实例不得让 BFF 返回实例 `201`。
-- **派发：** 锁定 `input_snapshot_ref`、期限及预算策略，持久建立 `attempt_id` 和仅用于启动的 `dispatch_grant_ref` 后调用[Engine `Start`](<../03-接口与协议/02-服务 API 分册/大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>)。派发键绑定 `task_id + attempt_id`；异常按原键查证，取得持久引擎回执后才绑定 `run_id`。若先收到节点验权请求但该绑定尚未落库，返回 `409001`，不得暂时放行；引擎可在期限内有限重查，根任务协调继续按原派发键补齐回执绑定。`dispatch_grant_ref` 由 Governance 权威维护，限定 Engine 受众、任务尝试、工作流版本、输入、用途及期限，**不能兑换网关凭据**。后续节点委托另按 §5.0.3 核验。
+- **派发：** 锁定 `input_snapshot_ref`、期限及预算策略，持久建立 `attempt_id` 和仅用于启动的 `dispatch_grant_ref` 后调用[Engine `Start`](<../03-接口协议/02-服务 API 分册/大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>)。派发键绑定 `task_id + attempt_id`；异常按原键查证，取得持久引擎回执后才绑定 `run_id`。若先收到节点验权请求但该绑定尚未落库，返回 `409001`，不得暂时放行；引擎可在期限内有限重查，根任务协调继续按原派发键补齐回执绑定。`dispatch_grant_ref` 由 Governance 权威维护，限定 Engine 受众、任务尝试、工作流版本、输入、用途及期限，**不能兑换网关凭据**。后续节点委托另按 §5.0.3 核验。
 - **读回与取消：** 沿用 §4.2–4.3 根任务查询/取消，主动读 Engine 状态及 `run_id + event_seq` 增量事件。引擎 `QUEUED` 不等于根任务已运行；`WAITING` 仅在实际有权威审批时映射为待审；`CANCELLING` 等引擎证据，`RECOVERY_REQUIRED` 映射既有待核对状态。读回批准结果、结果引用或取消回执后才推进权威任务状态；控制面只收到过滤后的事件和引用。恢复由治理决策触发 Engine Resume，不把现有任务续改误作断点恢复。W1 不新增回调，也不借用 Worker 的 `claims/*/results` 回传。
 
 #### 5.0.2 受理调试任务 · `POST /internal/v1/workflow-debug-runs`（新增）
@@ -5405,7 +5405,7 @@ X-Request-ID: req_seq01
 |---|---|---|
 | `DISPATCH` | Engine | `dispatch_grant_ref,task_id,attempt_id,workflow_id,version_id,definition_digest,manifest_digest,input_snapshot_ref,purpose,deadline_at,release_ref?,budget_ref?`；核对授权范围、原实例/调试任务和有效尝试。此阶段不要求 `run_id` |
 | `VERSION_READ`（目标增量） | Definition | `dispatch_grant_ref,workflow_id,version_id,engine_subject_ref`；最后一项只能由 Definition 从已验真的 Engine 服务上下文提取。Governance 从原派发记录恢复并在线核对 Engine 持有者、任务及当前尝试、用途、确切版本、两个摘要与有效期，正式运行另验当前派发许可及发布绑定。不要求 `run_id`，不授予网关或节点执行权限 |
-| `ISSUE / EXCHANGE / VERIFY` | Identity | `authorization_ref,task_id,attempt_id,run_id,node_execution_id,execution_epoch,version_id,invocation_id,resource_version_ref,action,tool_ref?`；兑换及验证增加 `delegation_ref`，验证增加 `credential_id`。`tool_ref` 在 MCP 工具调用时必填。`authorization_ref` 必须定位信任 Engine 已持久的节点调用意图（由 Engine 提供引用），不是启动授权。在线检查 Governance 当前派发范围和[Engine 节点调用证明](<../03-接口与协议/02-服务 API 分册/大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>)、策略与撤权；不信任节点自报事实 |
+| `ISSUE / EXCHANGE / VERIFY` | Identity | `authorization_ref,task_id,attempt_id,run_id,node_execution_id,execution_epoch,version_id,invocation_id,resource_version_ref,action,tool_ref?`；兑换及验证增加 `delegation_ref`，验证增加 `credential_id`。`tool_ref` 在 MCP 工具调用时必填。`authorization_ref` 必须定位信任 Engine 已持久的节点调用意图（由 Engine 提供引用），不是启动授权。在线检查 Governance 当前派发范围和[Engine 节点调用证明](<../03-接口协议/02-服务 API 分册/大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>)、策略与撤权；不信任节点自报事实 |
 
 `200 data` 返回已核验 `task_id,attempt_id,policy_revision,checked_at`。`DISPATCH` 增加已校验的 `dispatch_grant_ref`、绑定期限；`VERSION_READ` 增加已核对的 `dispatch_grant_ref,engine_subject_ref,workflow_id,version_id,definition_digest,manifest_digest,purpose,expires_at`；Definition 核对范围、对象及本域版本摘要后才返回定义。节点阶段增加 `run_id,node_execution_id,execution_epoch,invocation_id,resource_version_ref,action,employee_id,environment_ref` 与受众绑定，并返回 Engine 证明的 `execution_subject_ref`，供 Identity 与实际持有者交叉核对；MCP 时回显 `tool_ref`。发布及调试均不得用历史策略恢复旧权限。`403001` 已撤权、旧纪元或绑定不符，`404001` 隐藏授权对象，`503002/503003` 所需权威不可用；无缓存正向许可。Worker 原 `/internal/v1/worker-runtime-authorizations` 不变；不得用 `claim_id` 伪装工作流节点。
 
@@ -5957,7 +5957,7 @@ Dify 节点仅拿到限目标的委托，不接收员工原 token、Dify 应用�
 
 执行读回认证组件可接入 `IdentityWorkerRuntime.AuthenticateWorkerExecutionRead`：从已验真的读回连接提取叶证书指纹，从路由提取用途与领取坐标，在线调用 Identity 的现有验证入口。只读凭据与 `workerRuntime` 的报文及存储分离；验真后仍由当前任务权威核对领取和精确配置。详见 Identity 契约 §3.4.1。此组件不改变现有生产启动默认值。
 
-**实现边界：** 双端计划结构、快照摘要、制品发布绑定校验和能力门禁已落地；正式计划来源、受管 Harness 运行时和工具调用端到端验收仍未装配，不开放生产流量。未获确认的 Worker 能力默认拒绝。以下读回均由 Governance 提供，独立于[§4.12 后台协调](#worker-coordination)。Worker 读回配置以后如何通过本机桥接调用 SDK，见[Harness Worker 技术方案 §3.1–3.4](<../01-现行技术方案/Harness Worker 技术方案-正式版-V1.0.md#harness-adapter-contract>)；那是部署单元内部契约，不增加 Governance 或 Worker 的 HTTP 路由。
+**实现边界：** 双端计划结构、快照摘要、制品发布绑定校验和能力门禁已落地；正式计划来源、受管 Harness 运行时和工具调用端到端验收仍未装配，不开放生产流量。未获确认的 Worker 能力默认拒绝。以下读回均由 Governance 提供，独立于[§4.12 后台协调](#worker-coordination)。Worker 读回配置以后如何通过本机桥接调用 SDK，见[Harness Worker 技术方案 §3.1–3.4](<../01-技术方案/Harness Worker 技术方案-正式版-V1.0.md#harness-adapter-contract>)；那是部署单元内部契约，不增加 Governance 或 Worker 的 HTTP 路由。
 
 | 方法和路径 | 受众 | 参数与回执 |
 |---|---|---|
@@ -6254,7 +6254,7 @@ X-Request-ID: req-k2
 
 ### 7.0.1 任务授权判定的进程内模块边界（2026-12-22 设计修订）
 
-本节细化[总体方案 V3.5 §6](<../01-现行技术方案/大树总体技术方案-正式版-V3.5.md>)；服务内部领域、数据所有权、事务、工程装配及实施方案见 [Governance 技术方案 V1.0（评审稿）](<Governance 技术方案 V1.0（评审稿）.md>) §3–10。本节为目标设计，不是已上线契约或通过验收的证据。不改变已有 HTTP 路由、请求格式、调用身份或错误码约定。
+本节细化[总体方案 V3.5 §6](<../01-技术方案/大树总体技术方案-正式版-V3.5.md>)；服务内部领域、数据所有权、事务、工程装配及实施方案见 [Governance 技术方案 V1.0（评审稿）](<Governance 技术方案 V1.0（评审稿）.md>) §3–10。本节为目标设计，不是已上线契约或通过验收的证据。不改变已有 HTTP 路由、请求格式、调用身份或错误码约定。
 
 | 边界 | 职责与限制 |
 |---|---|
@@ -6278,7 +6278,7 @@ X-Request-ID: req-k2
 |---|---|
 | 任务列表、事件、操作、领取查证 | 已有实现和私有 OpenAPI；§4.0 补正文。P0-BG 仍须在正式装配后核对实际可达、撤权和错误返回。 |
 | `GET /internal/v1/usage/employees` | §3.11A 已有报文，计量域有条件注册实现；现有治理评审 OpenAPI 集未纳入。冻结时补查询、主体授权、游标、聚合口径及错误结构，并核对 BFF 的同一范围投影；不另造路径。 |
-| 工作流发布交接 | `POST /internal/v1/workflow-publication-targets/resolve` 与 `POST /internal/v1/workflow-publication-operations/lookup` 已有候选处理器和 Definition 交接设计，未纳入治理评审 OpenAPI 集。补入独立私有契约时分别明确只读目标解析和按原键查证；`ABSENT` 只在覆盖完整、确认无登记且无未决消费时返回，不能把超时当未受理。见 [Definition 交接设计](<../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md>)。 |
+| 工作流发布交接 | `POST /internal/v1/workflow-publication-targets/resolve` 与 `POST /internal/v1/workflow-publication-operations/lookup` 已有候选处理器和 Definition 交接设计，未纳入治理评审 OpenAPI 集。补入独立私有契约时分别明确只读目标解析和按原键查证；`ABSENT` 只在覆盖完整、确认无登记且无未决消费时返回，不能把超时当未受理。见 [Definition 交接设计](<../../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md>)。 |
 | 工作流运行判权与调试投影 | §5.0 已描述 `/internal/v1/workflow-runtime-authorizations`、`/internal/v1/workflow-debug-authorizations`、`/internal/v1/workflow-debug-inputs/read`，未纳入治理评审 OpenAPI 集。按各自调用方与受众补私有契约及拒绝用例，不合并为万能判权，也不映射为客户端 API。 |
 | `GET /internal/v1/diagnostic-links` | §7.5 已有文本设计，未纳入治理评审 OpenAPI 集。冻结前明确可见字段、各域查证引用和权限过滤；不以治理读接口复制日志或替代各域对账。 |
 | 自动发布、计划触发及统一任务筛选 | 自动发布先冻结内部触发契约，复用 §2 发布操作；定时计划先确定计划和触发权威；任务来源、引擎及关联筛选走 §4.0 增量。均不视为已注册接口，也不是首条 P0-BG 的新前置。 |

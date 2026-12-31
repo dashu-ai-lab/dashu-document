@@ -17,7 +17,7 @@
 
 计量服务独立持有预算账户、预占、调用、账本及对账。调用前依据任务中心/权限/发布事实及可信网关证明，不跨库读取；旧 `/quota-changes` 草案以调额申请与办理接口取代。
 
-**适用优先级：** [计量技术方案（正式版 V1.0）](<../../01-现行技术方案/大树计量服务技术方案-正式版-V1.0.md>) §4.3–4.8 及总体 V3.5 是业务规则基线；本分册和 `dashu-metering` 目标 OpenAPI 共同定义线规。旧 Governance OpenAPI 仅作历史兼容参考，不是目标设计依据。方案未确认的跨域规则不得宣称已冻结；本文不依据既有源码限制目标协议。公共 HTTP、错误、受众及迁移门禁见[公共约定](<大树领域服务 API 公共约定-正式版-V1.0.md>)。
+**适用优先级：** [计量技术方案（正式版 V1.0）](<../../01-技术方案/大树计量服务技术方案-正式版-V1.0.md>) §4.3–4.8 及总体 V3.5 是业务规则基线；本分册和 `dashu-metering` 目标 OpenAPI 共同定义线规。旧 Governance OpenAPI 仅作历史兼容参考，不是目标设计依据。方案未确认的跨域规则不得宣称已冻结；本文不依据既有源码限制目标协议。公共 HTTP、错误、受众及迁移门禁见[公共约定](<大树领域服务 API 公共约定-正式版-V1.0.md>)。
 
 ## 3. 计量与额度
 
@@ -2377,12 +2377,12 @@ Content-Type: application/json
 
 | 评审 OpenAPI 文件（目标宿主） | 方法与路径 |
 |---|---|
-| [openapi.metering-recovery-v1-review.yaml](<../../../dashu-ai-services/metering/dashu-metering/openapi.metering-recovery-v1-review.yaml>) | `POST /usage/invocations/{invocation_id}/reservations`<br/>`GET /usage/invocations/{invocation_id}/reservation`<br/>`POST /usage/invocations/{invocation_id}/admissions`<br/>`POST /usage/invocations/{invocation_id}/reconciliations`<br/>`POST /usage/invocations/{invocation_id}/settlements`<br/>`POST /usage/invocations/{invocation_id}/releases`<br/>`GET /quota-accounts/{account_id}/balance`<br/>`GET /usage/summary`<br/>`GET /usage/invocations`<br/>`GET /usage/invocations/{invocation_id}` |
-| [openapi.quota-management-v1-review.yaml](<../../../dashu-ai-services/metering/dashu-metering/openapi.quota-management-v1-review.yaml>) | `GET /quota-accounts`<br/>`POST /quota-change-requests`<br/>`POST /quota-change-requests/{approval_id}/fulfillments`<br/>`GET /quota-change-requests/{approval_id}` |
-| [openapi.background-invocation-admission-target.yaml](<../../../dashu-ai-services/metering/dashu-metering/openapi.background-invocation-admission-target.yaml>) | `POST /usage/invocations/{invocation_id}/reservation-admissions` |
-| [openapi.domain-projection-review.yaml](<../../../dashu-ai-services/metering/dashu-metering/openapi.domain-projection-review.yaml>) | `GET /usage/employees` |
-| [openapi.task-budget-v1-review.yaml](<../../../dashu-ai-services/metering/dashu-metering/openapi.task-budget-v1-review.yaml>) | `POST /task-budget-checks` · 只读预检，同一 `resource` 仅出现一次，估算值不同也不得重复；不占额、不授许可；缺少必要权威事实不能返回 `AVAILABLE`。 |
-| [openapi.task-tariff-v1-review.yaml](<../../../dashu-ai-services/metering/dashu-metering/openapi.task-tariff-v1-review.yaml>) | `GET /task-tariffs/current` · 目标按获权租户及环境读取有效锁版费率；禁止缓存和回退，历史结算不使用此入口的当前费率。 |
+| [openapi.metering-recovery-v1-review.yaml](<../../../dashu-metering/openapi.metering-recovery-v1-review.yaml>) | `POST /usage/invocations/{invocation_id}/reservations`<br/>`GET /usage/invocations/{invocation_id}/reservation`<br/>`POST /usage/invocations/{invocation_id}/admissions`<br/>`POST /usage/invocations/{invocation_id}/reconciliations`<br/>`POST /usage/invocations/{invocation_id}/settlements`<br/>`POST /usage/invocations/{invocation_id}/releases`<br/>`GET /quota-accounts/{account_id}/balance`<br/>`GET /usage/summary`<br/>`GET /usage/invocations`<br/>`GET /usage/invocations/{invocation_id}` |
+| [openapi.quota-management-v1-review.yaml](<../../../dashu-metering/openapi.quota-management-v1-review.yaml>) | `GET /quota-accounts`<br/>`POST /quota-change-requests`<br/>`POST /quota-change-requests/{approval_id}/fulfillments`<br/>`GET /quota-change-requests/{approval_id}` |
+| [openapi.background-invocation-admission-target.yaml](<../../../dashu-metering/openapi.background-invocation-admission-target.yaml>) | `POST /usage/invocations/{invocation_id}/reservation-admissions` |
+| [openapi.domain-projection-review.yaml](<../../../dashu-metering/openapi.domain-projection-review.yaml>) | `GET /usage/employees` |
+| [openapi.task-budget-v1-review.yaml](<../../../dashu-metering/openapi.task-budget-v1-review.yaml>) | `POST /task-budget-checks` · 只读预检，同一 `resource` 仅出现一次，估算值不同也不得重复；不占额、不授许可；缺少必要权威事实不能返回 `AVAILABLE`。 |
+| [openapi.task-tariff-v1-review.yaml](<../../../dashu-metering/openapi.task-tariff-v1-review.yaml>) | `GET /task-tariffs/current` · 目标按获权租户及环境读取有效锁版费率；禁止缓存和回退，历史结算不使用此入口的当前费率。 |
 
 **待冻结：** `GET /internal/v1/usage/employees`（§3.11A）已补独立 `dashu-metering/openapi.domain-projection-review.yaml` 候选（2026-12-25）；私有候选已按公开 `employee_query` 上限 256 对齐，须实测 128、129、256、257 字符及多字节输入，确认员工目录支持完整查询，完成管理范围、聚合分页、目录故障与逐页重新授权验证后再合入主契约。
 
@@ -2426,7 +2426,7 @@ Content-Type: application/json
 1. **撤权沿用现行终验保证（M-04）。** 撤权权威提交后发起的终验、已知撤权、终验失败或未知均不得出站。终验通过至物理出站之间不承诺跨域原子顺序；已知撤权、围栏变化或许可失效仍须立即阻止出站。如将来要求撤权提交后绝无新出站，另行联合评审可串行化门禁，不用额外普通校验替代。
 2. **P0-BG 优先完成后台单模型、同步、非流式闭环。** 共享预算、原子预占及首次许可、单次出站、可信结算和未知对账均在首期；增强报表另批。审批调额不默认并入首期：若首期额度配置实际依赖该流程，M-06 必须随首期验收；不得靠直写额度或手工改余额绕过审批。尚未核实实际额度配置依赖，不把调额视为已经排除。
 
-**业务设计已定：** [计量技术方案 §4.8](<../../01-现行技术方案/大树计量服务技术方案-正式版-V1.0.md>) 为 M-01 至 M-07 的开发基线。下表列出已定裁决和仍需会签的线规；不代表各权威域已确认接口细节、契约已冻结或联调已通过。
+**业务设计已定：** [计量技术方案 §4.8](<../../01-技术方案/大树计量服务技术方案-正式版-V1.0.md>) 为 M-01 至 M-07 的开发基线。下表列出已定裁决和仍需会签的线规；不代表各权威域已确认接口细节、契约已冻结或联调已通过。
 
 | 编号／确认方 | 现有契约能证明什么、还缺什么 | 业务裁决／待会签线规 | 建议门槛 |
 |---|---|---|---|
@@ -2538,7 +2538,7 @@ Content-Type: application/json
 
 #### M-05 锁定费率与最终用量的验收口径（业务已定，证据待会签）
 
-[计量技术方案 §4.6](<../../01-现行技术方案/大树计量服务技术方案-正式版-V1.0.md>) 已定按锁定版本、可信最终用量和定点规则计价。`getCurrentTaskTariff` 是任务预览的当前有效费率读取，不是结算时的历史费率查证入口；首期不因补齐计价证据而在网关合并准入前加一次私有费率请求，也不把当前费率返回体直接扩成账本凭据。
+[计量技术方案 §4.6](<../../01-技术方案/大树计量服务技术方案-正式版-V1.0.md>) 已定按锁定版本、可信最终用量和定点规则计价。`getCurrentTaskTariff` 是任务预览的当前有效费率读取，不是结算时的历史费率查证入口；首期不因补齐计价证据而在网关合并准入前加一次私有费率请求，也不把当前费率返回体直接扩成账本凭据。
 
 当前费率须满足 `effective_at ≤ 权威读取时点 < ends_at`，按实际时点比较。同一租户环境、单位与价格版本下，资源围栏（资源版本及摘要、绑定及世代）必须唯一；重复、冲突或未命中有效期时不得据此估算可用预算或准入。
 

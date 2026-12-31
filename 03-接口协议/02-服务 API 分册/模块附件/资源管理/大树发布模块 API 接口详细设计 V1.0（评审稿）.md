@@ -12,7 +12,7 @@
 
 ## 2. 发布与环境绑定
 
-发布模块 `delivery`。[总体方案 V3.5 图 2A](<../../../../01-现行技术方案/大树总体技术方案-正式版-V3.5.md>)：先预览、提交审批、获准后受理发布、后台核验、按原操作查询；不替代审批事实。环境发布与资源激活保留，但目标绑定版本不含流水线配置，不调用 CI；旧报文的流水线引用不可转为运行配置。
+发布模块 `delivery`。[总体方案 V3.5 图 2A](<../../../../01-技术方案/大树总体技术方案-正式版-V3.5.md>)：先预览、提交审批、获准后受理发布、后台核验、按原操作查询；不替代审批事实。环境发布与资源激活保留，但目标绑定版本不含流水线配置，不调用 CI；旧报文的流水线引用不可转为运行配置。
 
 **目标路由（评审中）：** 内部 `/internal/v1/delivery-bindings` 映射至外部 `/api/v2/delivery-bindings`，操作查证沿用内部 `/internal/v1/operations/{operation_id}`。绑定、版本、预览、提交、发布操作和阻断的操作、请求与响应以 `openapi.delivery-v1-review.yaml` 和 原 §7 的消费者映射 为目标基线；不把旧 `/internal/v1/bindings` 加为新兼容别名。部署是否需要迁移须核对实际网关与调用方，不据本文推断线上路由。
 
@@ -1109,7 +1109,7 @@ X-Request-ID: req-example
 
 首个 W1 真实动作须提供实际传输绑定、规范化摘要向量、回执映射、权限与保留策略、Engine §4.5.2 八类故障验收证据；当前文档仅确认责任和准入规则，不声称已取得真实动作合同或已通过故障验收。缺任一条件，该动作不得进入 W1 正式执行档。
 
-**C4 送审落地（2026-12-27，设计侧收敛）。** 按 [Workflow Engine 设计封版交接](<../../../../openspec/changes/archive/2026-12-27-workflow-engine-api/design.md#待决契约落地结论2026-12-27送审口径不是签认>)把上述九项配置固定为 W1 单个动作的准入合同：`resource_version_ref,action,profile_revision,key_binding,request_digest_rule,lookup_binding,receipt_mapping,retention_policy_ref,fact_read_permission_ref`。发布权威须按确切资源版本及修订登记并可精确定位，升级或阻断新调用不覆盖历史配置；`key_binding` 与 `lookup_binding` 分指业务键位置和受信只读查证/原键封闭映射，`fact_read_permission_ref` 分别解析 Engine 与任务中心的独立读权，`retention_policy_ref` 覆盖全部未决事实。承载字段与现有版本报文同步时另行核对，**本轮不新增字段、路径或通用 MCP 查证接口，不以未登记字段作为正式线规**。资源业务方仍须交首个确切动作、规范化摘要向量、原回执和八类故障证据；夹具与五档测试值不是运行端点或准入证据。
+**C4 送审落地（2026-12-27，设计侧收敛）。** 按 [Workflow Engine 设计封版交接](<../../../../../openspec/changes/archive/2026-12-27-workflow-engine-api/design.md#待决契约落地结论2026-12-27送审口径不是签认>)把上述九项配置固定为 W1 单个动作的准入合同：`resource_version_ref,action,profile_revision,key_binding,request_digest_rule,lookup_binding,receipt_mapping,retention_policy_ref,fact_read_permission_ref`。发布权威须按确切资源版本及修订登记并可精确定位，升级或阻断新调用不覆盖历史配置；`key_binding` 与 `lookup_binding` 分指业务键位置和受信只读查证/原键封闭映射，`fact_read_permission_ref` 分别解析 Engine 与任务中心的独立读权，`retention_policy_ref` 覆盖全部未决事实。承载字段与现有版本报文同步时另行核对，**本轮不新增字段、路径或通用 MCP 查证接口，不以未登记字段作为正式线规**。资源业务方仍须交首个确切动作、规范化摘要向量、原回执和八类故障证据；夹具与五档测试值不是运行端点或准入证据。
 
 #### J03 原事实查询映射候选（仅测试夹具，不是 MCP 标准接口）
 
@@ -1439,7 +1439,7 @@ Definition 提交发布的 `202 {operation_id,status:"ACCEPTED"}` 只表示上�
 
 | 评审 OpenAPI 文件（旧工程路径） | 方法与路径 |
 |---|---|
-| [openapi.delivery-v1-review.yaml](<../../../../../dashu-ai-services/governance/dashu-governance/openapi.delivery-v1-review.yaml>) | `GET /delivery-bindings`<br/>`POST /delivery-bindings`<br/>`GET /delivery-bindings/{binding_id}`<br/>`GET /delivery-bindings/{binding_id}/versions`<br/>`POST /delivery-bindings/{binding_id}/versions`<br/>`GET /delivery-bindings/{binding_id}/versions/{binding_version_id}`<br/>`PATCH /delivery-bindings/{binding_id}/versions/{binding_version_id}`<br/>`POST /delivery-bindings/{binding_id}/plans/preview`<br/>`POST /delivery-bindings/{binding_id}/submissions`<br/>`POST /delivery-bindings/{binding_id}/operations`<br/>`GET /operations`<br/>`GET /operations/{operation_id}`<br/>`POST /operations/{operation_id}/reconciliations`<br/>`POST /delivery-bindings/{binding_id}/blocks`<br/>`GET /delivery-bindings/{binding_id}/submissions/{approval_id}` |
+| [openapi.delivery-v1-review.yaml](<../../../../../dashu-resource/openapi.delivery-v1-review.yaml>) | `GET /delivery-bindings`<br/>`POST /delivery-bindings`<br/>`GET /delivery-bindings/{binding_id}`<br/>`GET /delivery-bindings/{binding_id}/versions`<br/>`POST /delivery-bindings/{binding_id}/versions`<br/>`GET /delivery-bindings/{binding_id}/versions/{binding_version_id}`<br/>`PATCH /delivery-bindings/{binding_id}/versions/{binding_version_id}`<br/>`POST /delivery-bindings/{binding_id}/plans/preview`<br/>`POST /delivery-bindings/{binding_id}/submissions`<br/>`POST /delivery-bindings/{binding_id}/operations`<br/>`GET /operations`<br/>`GET /operations/{operation_id}`<br/>`POST /operations/{operation_id}/reconciliations`<br/>`POST /delivery-bindings/{binding_id}/blocks`<br/>`GET /delivery-bindings/{binding_id}/submissions/{approval_id}` |
 
 **待冻结：** `POST /internal/v1/workflow-publication-targets/resolve`、`POST /internal/v1/workflow-publication-operations/lookup`，以及 `GET /internal/v1/active-bindings` 的独立运行受众和字段。Definition 稳定键的只读查证须覆盖未决审批消费，不能当作新发命令。
 
