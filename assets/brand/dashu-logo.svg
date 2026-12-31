@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048" role="img" aria-label="大树 DASHU 品牌标志">
   <title>大树 DASHU</title>
   <rect width="2048" height="2048" fill="#FFFFFF"/>
-  <g transform="translate(640,334) scale(1.5)" fill="#1E41E5">
+  <g transform="translate(640,427) scale(1.5)" fill="#1E41E5">
     <path d="M160 64 H352 L416 128 V272 L352 336 H160 L96 272 V128 Z"/>
     <path d="M232 336 H280 V448 H232 Z"/>
   </g>
-  <g transform="translate(640,334) scale(1.5)" fill="#FFFFFF">
+  <g transform="translate(640,427) scale(1.5)" fill="#FFFFFF">
     <path d="M242 236 H270 V336 H242 Z"/>
     <path d="M256 256 L152 144 L172 124 L276 236 Z"/>
     <path d="M256 256 L360 144 L340 124 L236 236 Z"/>
   </g>
-  <text x="1024" y="1400" text-anchor="middle" font-family="PingFang SC, Heiti SC, Hiragino Sans GB, sans-serif" font-size="250" font-weight="600" letter-spacing="24" fill="#101828">大树</text>
-  <text x="1024" y="1620" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="100" font-weight="500" letter-spacing="40" fill="#101828">DASHU</text>
+  <text x="1024" y="1379" text-anchor="middle" font-family="PingFang SC, Heiti SC, Hiragino Sans GB, sans-serif" font-size="250" font-weight="600" letter-spacing="24" fill="#101828">大树</text>
+  <text x="1024" y="1525" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="100" font-weight="500" letter-spacing="40" fill="#101828">DASHU</text>
 </svg>

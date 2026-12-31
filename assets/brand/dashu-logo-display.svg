@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="385" viewBox="0 0 240 385" role="img" aria-label="大树 DASHU 品牌标志">
+  <rect width="240" height="385" fill="#FFFFFF"/>
+  <g transform="translate(39,65.5) scale(0.32)" fill="#1E41E5">
+    <path d="M160 64 H352 L416 128 V272 L352 336 H160 L96 272 V128 Z"/>
+    <path d="M232 336 H280 V448 H232 Z"/>
+  </g>
+  <g transform="translate(39,65.5) scale(0.32)" fill="#FFFFFF">
+    <path d="M242 236 H270 V336 H242 Z"/>
+    <path d="M256 256 L152 144 L172 124 L276 236 Z"/>
+    <path d="M256 256 L360 144 L340 124 L236 236 Z"/>
+  </g>
+  <text x="120" y="269" text-anchor="middle" font-family="PingFang SC, Heiti SC, Hiragino Sans GB, sans-serif" font-size="48" font-weight="600" letter-spacing="5" fill="#101828">大树</text>
+  <text x="120" y="299" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" letter-spacing="8" fill="#101828">DASHU</text>
+</svg>
