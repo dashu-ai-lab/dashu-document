@@ -91,11 +91,11 @@ case "$1" in
     fi
     export CONTROL_MODE=identity-pilot
     export CONTROL_LISTEN_PORT=${CONTROL_LISTEN_PORT:-18081}
-    run_go access/dashu-control-plane ./cmd/control-plane-api
+    run_go access/dashu-control-panel ./cmd/control-plane-api
     ;;
   control-managed)
     export CONTROL_MODE=task-bff-pilot
-    run_go access/dashu-control-plane ./cmd/control-plane-api
+    run_go access/dashu-control-panel ./cmd/control-plane-api
     ;;
   control|control-target)
     if [[ -n ${CONTROL_DATABASE_URL+x} ]]; then
@@ -114,7 +114,7 @@ case "$1" in
     else
       export CONTROL_MODE=local-demo
     fi
-    run_go access/dashu-control-plane ./cmd/control-plane-api
+    run_go access/dashu-control-panel ./cmd/control-plane-api
     ;;
   identity)
     run_go access/dashu-identity ./cmd/identity-api -listen 127.0.0.1:8083

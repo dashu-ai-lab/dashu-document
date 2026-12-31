@@ -42,7 +42,7 @@ MODULES = {
     "workflow-definition": "execution/dashu-workflow-definition",
     "workflow-engine": "execution/dashu-workflow-engine",
     "harness-worker": "execution/dashu-harness-worker",
-    "control-plane-api": "access/dashu-control-plane",
+    "control-plane-api": "access/dashu-control-panel",
 }
 
 

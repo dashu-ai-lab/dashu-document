@@ -8,7 +8,7 @@
 
 本地合订版：将总纲和五个分册合为一份，保留原接口编号、方法、路径、字段、示例和评审限制。单独的身份认证服务、桌面任务、各独立领域 API 和 Harness Worker 契约不计入本协议。正文已转正式版；保留尚待验证、待冻结的候选增量和实施限制，不表示接口已上线。
 
-**2026-12-21 工作流演进修订（优先适用）：** 目标接口以[大树工作流引擎技术方案 V1.0](<../../01-现行技术方案/大树工作流引擎技术方案-正式版-V1.0.md>)与 [任务中心 API §5.0](<../02-服务 API 分册/模块附件/任务中心/大树任务协调模块 API 接口详细设计 V1.0（评审稿）.md>)为准。模板及任务接口继续保留，但工作流 DSL 与版本由独立定义域维护，实际运行由大树工作流引擎承担；BFF 不调用厂商应用 API。原 `GET /api/v2/workspace-links?kind=DIFY_STUDIO` 及对应下游 Dify 工作区链接仅作旧草案对照，停止目标开发；大树创作台通过受权资源/流程导航进入，不需要独立厂商登录桥。旧 `DIFY` 渠道及厂商字段待专项契约统一为大树工作流语义，不能直接重解释已有历史记录；正文原编号、旧报文保留供消费者差异审查，不视为新目标。现有非 Dify 接口及 P0 Harness 路径保持不变。后续新旧接口、OpenAPI、代码、测试须同步收敛后才能冻结。
+**2026-12-21 工作流演进修订（优先适用）：** 目标接口以[大树工作流引擎技术方案 V1.0](<../../01-技术方案/大树工作流引擎技术方案-正式版-V1.0.md>)与 [任务中心 API §5.0](<../02-服务 API 分册/模块附件/任务中心/大树任务协调模块 API 接口详细设计 V1.0（评审稿）.md>)为准。模板及任务接口继续保留，但工作流 DSL 与版本由独立定义域维护，实际运行由大树工作流引擎承担；BFF 不调用厂商应用 API。原 `GET /api/v2/workspace-links?kind=DIFY_STUDIO` 及对应下游 Dify 工作区链接仅作旧草案对照，停止目标开发；大树创作台通过受权资源/流程导航进入，不需要独立厂商登录桥。旧 `DIFY` 渠道及厂商字段待专项契约统一为大树工作流语义，不能直接重解释已有历史记录；正文原编号、旧报文保留供消费者差异审查，不视为新目标。现有非 Dify 接口及 P0 Harness 路径保持不变。后续新旧接口、OpenAPI、代码、测试须同步收敛后才能冻结。
 
 **章节导航**
 
@@ -57,7 +57,7 @@
 | 资源审批发布 | §69 发布计划预览及既有审批、发布操作读取 | 首期批准后由授权发布人明确触发，预发和生产必须具名人工触发，审批通过不表示生效；其他场景的候选自动路径由服务端复用原发布操作、授权与对账，待实际验证；不新增通用审批编排 API。 |
 | 我的用量 | §06 TaskPreview；§96–98A `/usage` 现有查询 | 延续执行前费用预估、按模型分组及资源维度筛选候选需求。由 计量服务权威产出费用、Token 和额度；BFF 不另存账本或合计跨币种费用。 |
 
-新增字段与计划接口须先确定领域权威、授权、错误码、幂等、版本兼容和验收，再同步 `dashu-ai-services/access/dashu-control-plane` 的目标 OpenAPI、生成协议、Rust 原生桥、TypeScript 类型及测试。历史分册中与本修订冲突的旧描述不作新开发依据。
+新增字段与计划接口须先确定领域权威、授权、错误码、幂等、版本兼容和验收，再同步 `dashu-ai-services/access/dashu-control-panel` 的目标 OpenAPI、生成协议、Rust 原生桥、TypeScript 类型及测试。历史分册中与本修订冲突的旧描述不作新开发依据。
 
 ## 总纲：共同规则、类型与追溯
 
@@ -163,7 +163,7 @@ GET /api/v2/tasks/{task_id}/events 定义在接口章。任务源域生成event_
 
 #### 3.6 发布与成果交接（2026-12-26 修订，待联合复核）
 
-本节按[总体 V3.5 图 2A、2B](<../../01-现行技术方案/大树总体技术方案-正式版-V3.5.md>)及[控制面专项 §5.2.1a](<../../01-现行技术方案/大树控制面专项设计-正式版-V1.3.md>)收紧现有字段的组合约束。下列条件优先于旧示例，不追加操作、状态或候选字段；不改变原评审范围，生产开放仍须联签与验收。
+本节按[总体 V3.5 图 2A、2B](<../../01-技术方案/大树总体技术方案-正式版-V3.5.md>)及[控制面专项 §5.2.1a](<../../01-技术方案/大树控制面专项设计-正式版-V1.3.md>)收紧现有字段的组合约束。下列条件优先于旧示例，不追加操作、状态或候选字段；不改变原评审范围，生产开放仍须联签与验收。
 
 - **发布操作（72–74）。** 列表、详情、原操作核对共用 `Operation`。`SUCCEEDED` 必须有非空 `receipts`、消费引用、已验证代次和全部必需目标的独立读回。发布域在裁决时核实原计划的目标集合及覆盖、证据归属、代次与阻断修订。发布或回滚须确认全部必需普通入口使用新代次，停用须确认拒绝，启用须验证恢复门禁及重开。部分确认保持 `RECONCILING`，依原操作核对。历史成功不等于当前可用，另查绑定。
 - **阻断（75）。** 绑定列表、创建、详情和紧急阻断共用 `Binding`。`blocked=true` 必须有非空 `block_id` 且状态为 `PENDING_CONFIRMATION` 或 `CONFIRMED`；`blocked=false` 仅允许 `block_id=null` 和 `NOT_BLOCKED`。紧急阻断 `200` 必须已登记锁，不等于所有入口已拒绝。
@@ -216,12 +216,12 @@ GET /api/v2/tasks/{task_id}/events 定义在接口章。任务源域生成event_
 
 ### 4. 详细协议分册
 
-本合订稿保留历史分册编号和报文。当前目标操作、字段级 Schema、示例及 `x-contract-status` 以控制面仓的 [OpenAPI 3.1](<../../../dashu-ai-services/access/dashu-control-plane/openapi.control-v2-target.yaml>) 与[同源生成协议](<../../../dashu-ai-services/access/dashu-control-plane/control-plane-api-protocol.md>)为准。标注历史、兼容或后续候选的段落不得进入目标 SDK；目标路由存在也不等于已装配真实权威。下列原始分册用于追溯，不作代码生成输入。
+本合订稿保留历史分册编号和报文。当前目标操作、字段级 Schema、示例及 `x-contract-status` 以控制面仓的 [OpenAPI 3.1](<../../../dashu-control-panel/openapi.control-v2-target.yaml>) 与[同源生成协议](<../../../dashu-control-panel/control-plane-api-protocol.md>)为准。标注历史、兼容或后续候选的段落不得进入目标 SDK；目标路由存在也不等于已装配真实权威。下列原始分册用于追溯，不作代码生成输入。
 
 发布评审前，从工作区根目录运行以下只读检查；它同时核对生成产物及合订稿的操作标识、方法和路径，不将历史草案计入目标操作。另按目标 Schema 校验合订稿中任务、发布与阻断的 13 项成功响应示例，并按请求坐标及响应 Schema 核对 09、21、35、38、53、63、73、74、75、77、77A、78的成对示例。其他字段和示例仍由生成器和契约测试校验。
 
 ```bash
-python3 -B dashu-ai-services/access/dashu-control-plane/generate_control_protocol.py \
+python3 -B dashu-ai-services/access/dashu-control-panel/generate_control_protocol.py \
   --check-published 'dashu-ai-document/03-接口与协议/大树控制面 API 协议-正式版-V1.0.10.md'
 ```
 
@@ -1619,7 +1619,7 @@ runtime_config_ref是目录基础模型引用；runtime_resources为显式选集
 | SEQ-13 | listProjects, getProject, listChats, bindChat, getChatBinding, recordDecision, getDecision, notifyTask, getNotification |
 | SEQ-14 | listResources, getResource, editResource, transferResource, fulfillTransfer, listBindings, getBinding, previewPlan, submitPlan, startPublication, listOperations, getOperation, reconcileOperation, blockBinding, listApprovals, getApproval, decideApproval, revokeGrant, listAudit, getAuditTrace |
 
-**SEQ-11 目录注记（2026-12-28 设计侧口径，非协议变更）：** 上表 SEQ-11 行保持原操作清单不变。`startIndexRun` 属已延期的旧集中索引操作，仅保留公开兼容记录，首期不注册、不调用，不作为研发门禁或验收前置，也不得把旧索引成功语义改成本地搜索成功；`startTask` 只用于通用任务受理，与 06 `previewTask` 均不借作研发只读分析发起入口，研发主线按[控制面专项 V1.3 SEQ-11](<../../01-现行技术方案/大树控制面专项设计-正式版-V1.3.md>)与[研发协作 API 主分册 §2/§2.2](<../02-服务 API 分册/大树研发协作服务 API 接口详细设计-正式版-V1.0.md>)的分域目录办理；`startDevTask` 仅在获批开发需独立受理且满足准入条件时由有权用户显式提交。可信研发绑定、公开映射与启用条件仍待控制面、研发协作、任务中心与权限域联合签认，未签认前不启用。本注记不改变任何公开方法、路径、字段、状态码与 Schema，不构成契约冻结、真实联验或生产放行。
+**SEQ-11 目录注记（2026-12-28 设计侧口径，非协议变更）：** 上表 SEQ-11 行保持原操作清单不变。`startIndexRun` 属已延期的旧集中索引操作，仅保留公开兼容记录，首期不注册、不调用，不作为研发门禁或验收前置，也不得把旧索引成功语义改成本地搜索成功；`startTask` 只用于通用任务受理，与 06 `previewTask` 均不借作研发只读分析发起入口，研发主线按[控制面专项 V1.3 SEQ-11](<../../01-技术方案/大树控制面专项设计-正式版-V1.3.md>)与[研发协作 API 主分册 §2/§2.2](<../02-服务 API 分册/大树研发协作服务 API 接口详细设计-正式版-V1.0.md>)的分域目录办理；`startDevTask` 仅在获批开发需独立受理且满足准入条件时由有权用户显式提交。可信研发绑定、公开映射与启用条件仍待控制面、研发协作、任务中心与权限域联合签认，未签认前不启用。本注记不改变任何公开方法、路径、字段、状态码与 Schema，不构成契约冻结、真实联验或生产放行。
 
 验收：每个操作的请求/成功/典型失败、注册错误码、HTTP码匹配、三字段与Location可达性做自动检查；消费者测试包含缺头、401过期、403撤权、跨租户/环境、409同键异参、412旧版本、真实游标、未知写重启恢复、旧纪元结果拒绝、独立源证据、部分聚合不可用、人工生产门禁。未完成真实API映射或未通过双端业务闭环的接口不得标为已上线；首批实际启用接口按业务链验收后逐项冻结；成果票据须通过§3.4全部拒绝及恢复用例，401认证响应头及405无正文例外须验证网关与控制面入口行为一致，幂等实际保留期及重启恢复须权威域确认并实测。版本兼容期限、各域SLA、源类型Schema及原生协议仍由相应负责人确认。双端计量须实测同一员工余额仅够一次时大树工作流引擎与 Harness 并发仅一笔放行至模型、重复回执不重复结算、未知用量不释放。
 
@@ -1796,7 +1796,7 @@ Web 管理端的 Cookie 接入分支、管理准入、目录读与概览下游�
 
 待独立审核，不改变以下桌面正式契约及开放状态。
 
-M0/M1-A 候选路由登记及新增准入 Schema 见[Web 目标 OpenAPI](<../../../dashu-ai-services/access/dashu-control-plane/openapi.web-admin-target.yaml>)；
+M0/M1-A 候选路由登记及新增准入 Schema 见[Web 目标 OpenAPI](<../../../dashu-control-panel/openapi.web-admin-target.yaml>)；
 
 共享接口沿本协议和现有目标 OpenAPI，不复制业务 Schema。
 
@@ -15593,7 +15593,7 @@ Cache-Control: no-store
 
 原基线仅约定发布与资源授权。移交增量见 §3.7；B2 `WORKFLOW_REVIEW` 见 §3.8，除共同字段外必填 `resource_id`、`material_refs`（1–100 个 Ref）、`review_text`、`submission_digest`、`policy_version_ref`。显式 `scope.resource_id` 须等于顶层资源。其他类型不以通用动态 JSON 代理。
 
-字段及错误见[目标 OpenAPI](<../../../dashu-ai-services/access/dashu-control-plane/openapi.control-v2-target.yaml>)，仍待审批权威域及 BFF 真实接线、联调。
+字段及错误见[目标 OpenAPI](<../../../dashu-control-panel/openapi.control-v2-target.yaml>)，仍待审批权威域及 BFF 真实接线、联调。
 
 **工作流 `PUBLISH` 目标增量。** 发布分支在 `data` 层增加可选、非空且不透明的 `release_target_ref`，仅透传发布域签发并写入原审批输入的原值。读回与提交均使用专用 `WorkflowReleaseTargetRef`（1–128 字符，仅 `[A-Za-z0-9_.:-]`），不截断、不重编码。员工须对该确切审批输入有读权且当前具备目标发布权，审批须已通过、未失效、未消费，发布域确认引用关联及计划当前有效；否则在其仍有权查看审批输入时省略字段，不返回 `null` 或占位。无法判定权威状态时按既有依赖故障返回，不披露目标引用；仅有审批权或读权不等于可取得引用。普通详情、列表、预览、非工作流 `PUBLISH` 和 `ROLLBACK` 的响应不增加该字段。BFF 不签发、缓存或拼接；客户端以原值提交 `submitWorkflowPublication`，缺字段不启动新发布。若提交结果未知，沿原键原报文查证，不重新获取引用来改写原请求。签发和解析见[发布模块 §5.0.4](<../02-服务 API 分册/模块附件/资源管理/大树发布模块 API 接口详细设计 V1.0（评审稿）.md>)；目标 OpenAPI 的 `PublicationApprovalInputs` 已同步可选字段；权限及权威状态仍由运行契约判定，联签与实际接线另行完成，不改变已上线响应。
 
@@ -19473,7 +19473,7 @@ BFF 不静默追加新必填响应字段、不发送私有契约尚未接受的�
 | InvocationMeasurement.`cost_state` | enum | CONFIRMED / ESTIMATED / UNKNOWN / NOT_APPLICABLE；现有目标枚举；增强批次另增 PARTIAL，金额未确认不得显示为已结算成本 |
 | InvocationMeasurement.`costs` | CostAmount[] | 每币种最多一行；现有四值投影中 CONFIRMED、ESTIMATED 须有金额行且分别只含确认、估算金额；NOT_APPLICABLE 为 []，UNKNOWN 无可展示金额时为 []；旧版部分确认表示待会签；不因 RELEASED 或 SETTLED 的额度状态自行推断成本 |
 
-**增强费用投影（M-07，业务已定，版本协商待会签）。** 仅增强版本允许 `cost_state=PARTIAL`，表示至少一个适用计费分项已确认，仍有其他分项仅估算或未知。计量按调用、币种和锁定分项去重，确认后替换同分项原估算。全部适用分项确认才为 `CONFIRMED`；无确认且全部有估算为 `ESTIMATED`；无确认且存在无法估算的分项或适用性不明为 `UNKNOWN`；仅明确不适用为 `NOT_APPLICABLE`。部分确认的适用调用只计一次 `cost_unknown_count`。BFF 透传计量权威状态，不拼页、不推断最终成本或账务状态；旧客户端不接收新枚举，不把部分确认降格为最终确认。参见[计量方案 §4.8](<../../01-现行技术方案/大树计量服务技术方案-正式版-V1.0.md>)。
+**增强费用投影（M-07，业务已定，版本协商待会签）。** 仅增强版本允许 `cost_state=PARTIAL`，表示至少一个适用计费分项已确认，仍有其他分项仅估算或未知。计量按调用、币种和锁定分项去重，确认后替换同分项原估算。全部适用分项确认才为 `CONFIRMED`；无确认且全部有估算为 `ESTIMATED`；无确认且存在无法估算的分项或适用性不明为 `UNKNOWN`；仅明确不适用为 `NOT_APPLICABLE`。部分确认的适用调用只计一次 `cost_unknown_count`。BFF 透传计量权威状态，不拼页、不推断最终成本或账务状态；旧客户端不接收新枚举，不把部分确认降格为最终确认。参见[计量方案 §4.8](<../../01-技术方案/大树计量服务技术方案-正式版-V1.0.md>)。
 
 归并规则：同 `invocation_id` 及可信计量事件去重；
 

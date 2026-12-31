@@ -20,18 +20,18 @@
 
 | 部署单元 | 工程标识 | 技术主分册 | API 主分册 |
 |---|---|---|---|
-| 控制面 | `dashu-control-plane` | [技术方案](<../../01-现行技术方案/大树控制面专项设计-正式版-V1.3.md>) | [API 契约](<../01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>) |
+| 控制面 | `dashu-control-panel` | [技术方案](<../../01-技术方案/大树控制面专项设计-正式版-V1.3.md>) | [API 契约](<../01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>) |
 | 身份认证 | `dashu-identity` | [技术方案](<../../06-补充资料/01-专项与评审/身份认证服务技术方案-正式版-V1.0.md>) | [API 契约](<../01-平台权威契约/身份认证服务 API 协议-正式版-V1.md>) |
-| 任务中心 | `dashu-task` | [技术方案](<../../01-现行技术方案/大树任务中心服务技术方案-正式版-V1.0.md>) | [API 契约](<大树任务中心 API 接口详细设计-正式版-V1.0.md>) |
-| 资源管理 | `dashu-resource` | [技术方案](<../../01-现行技术方案/大树资源管理服务技术方案-正式版-V1.0.md>) | [API 契约](<大树资源管理服务 API 接口详细设计-正式版-V1.0.md>) |
-| 工作流定义 | `dashu-workflow-definition` | [技术方案](<../../01-现行技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>) | [API 契约](<大树 Workflow Definition API 接口详细设计-正式版-V1.0.md>) |
-| 工作流引擎 | `dashu-workflow-engine` | [技术方案](<../../01-现行技术方案/大树工作流引擎技术方案-正式版-V1.0.md>) | [API 正式版（九项）](<大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>) |
-| Harness Worker | `dashu-harness-worker` | [技术方案](<../../01-现行技术方案/Harness Worker 技术方案-正式版-V1.0.md>) | [API 契约](<大树 Harness Worker API 接口详细设计-正式版-V1.0.md>) |
-| 计量 | `dashu-metering` | [技术方案](<../../01-现行技术方案/大树计量服务技术方案-正式版-V1.0.md>) | [API 契约](<大树计量服务 API 接口详细设计-正式版-V1.0.md>) |
-| 企业集成 | `dashu-integration` | [技术方案](<../../01-现行技术方案/大树企业集成服务技术方案-暂停版-V1.0.md>) | [API 契约](<大树企业集成服务 API 接口详细设计 V1.0（评审稿）.md>) |
-| 企业知识 | `dashu-knowledge` | [技术方案](<../../01-现行技术方案/大树企业知识服务技术方案-正式版-V1.0.md>) | [API 契约](<大树企业知识服务 API 接口详细设计-正式版-V1.0.md>) |
-| 研发协作 | `dashu-rd` | [技术方案](<../../01-现行技术方案/大树研发协作服务技术方案-正式版-V1.0.md>) | [API 契约](<大树研发协作服务 API 接口详细设计-正式版-V1.0.md>) |
-| 统一成果 | `dashu-artifact` | [技术方案](<../../01-现行技术方案/大树统一成果服务技术方案-正式版-V1.0.md>) | [API 契约](<大树统一成果服务 API 接口详细设计-正式版-V1.0.md>) |
+| 任务中心 | `dashu-task` | [技术方案](<../../01-技术方案/大树任务中心服务技术方案-正式版-V1.0.md>) | [API 契约](<大树任务中心 API 接口详细设计-正式版-V1.0.md>) |
+| 资源管理 | `dashu-resource` | [技术方案](<../../01-技术方案/大树资源管理服务技术方案-正式版-V1.0.md>) | [API 契约](<大树资源管理服务 API 接口详细设计-正式版-V1.0.md>) |
+| 工作流定义 | `dashu-workflow-definition` | [技术方案](<../../01-技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>) | [API 契约](<大树 Workflow Definition API 接口详细设计-正式版-V1.0.md>) |
+| 工作流引擎 | `dashu-workflow-engine` | [技术方案](<../../01-技术方案/大树工作流引擎技术方案-正式版-V1.0.md>) | [API 正式版（九项）](<大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>) |
+| Harness Worker | `dashu-harness-worker` | [技术方案](<../../01-技术方案/Harness Worker 技术方案-正式版-V1.0.md>) | [API 契约](<大树 Harness Worker API 接口详细设计-正式版-V1.0.md>) |
+| 计量 | `dashu-metering` | [技术方案](<../../01-技术方案/大树计量服务技术方案-正式版-V1.0.md>) | [API 契约](<大树计量服务 API 接口详细设计-正式版-V1.0.md>) |
+| 企业集成 | `dashu-integration` | [技术方案](<../../01-技术方案/大树企业集成服务技术方案-暂停版-V1.0.md>) | [API 契约](<大树企业集成服务 API 接口详细设计 V1.0（评审稿）.md>) |
+| 企业知识 | `dashu-knowledge` | [技术方案](<../../01-技术方案/大树企业知识服务技术方案-正式版-V1.0.md>) | [API 契约](<大树企业知识服务 API 接口详细设计-正式版-V1.0.md>) |
+| 研发协作 | `dashu-rd` | [技术方案](<../../01-技术方案/大树研发协作服务技术方案-正式版-V1.0.md>) | [API 契约](<大树研发协作服务 API 接口详细设计-正式版-V1.0.md>) |
+| 统一成果 | `dashu-artifact` | [技术方案](<../../01-技术方案/大树统一成果服务技术方案-正式版-V1.0.md>) | [API 契约](<大树统一成果服务 API 接口详细设计-正式版-V1.0.md>) |
 
 各宿主主分册维护统一入口、路由目录及验收；以下为原逻辑模块、章节和详细字段附件索引，不能作为额外部署清单。
 
@@ -53,7 +53,7 @@
 | [通知服务](<模块附件/企业集成/大树通知模块 API 接口详细设计 V1.0（评审稿）.md>) | 独立评审候选 | 企业集成 `dashu-integration` 的通知模块 |
 | [AI 评测服务](<模块附件/资源管理/大树AI 评测模块 API 接口详细设计 V1.0（评审稿）.md>) | 独立评审候选 | 资源管理 `dashu-resource` 的 AI 评测模块 |
 | [审批服务](<企业复用与网关扩展/大树审批服务 API 接口详细设计 V1.0（评审稿）.md>) | 独立评审候选 | 优先复用企业审批权威；缺口另评 |
-| [审计服务](<企业复用与网关扩展/大树审计服务 API 接口详细设计 V1.0（评审稿）.md>) | 独立评审候选 | 优先复用企业审计权威；缺口另评 |
+| [审计功能](<企业复用与网关扩展/大树审计服务 API 接口详细设计 V1.0（评审稿）.md>) | 独立评审候选 | 优先复用企业审计权威；缺口另评 |
 | [办公平台适配服务](<模块附件/企业集成/大树办公平台适配模块 API 接口详细设计 V1.0（评审稿）.md>) | 独立评审候选 | 企业集成 `dashu-integration` 的办公适配模块 |
 | [模型网关适配服务](<企业复用与网关扩展/大树模型网关适配服务 API 接口详细设计 V1.0（评审稿）.md>) | 独立评审候选 | Higress 受信扩展 |
 | [统一成果服务](<大树统一成果服务 API 接口详细设计-正式版-V1.0.md>) | 复用 A0 完整草案 | 统一成果 `dashu-artifact` |
@@ -114,7 +114,7 @@
 | 任务列表、事件、操作、领取查证 | 已有实现和私有 OpenAPI；§4.0 补正文。P0-BG 仍须在正式装配后核对实际可达、撤权和错误返回。 |
 | `GET /internal/v1/usage/employees` | §3.11A 已有报文，计量域有条件注册实现；2026-12-25 已补独立 `dashu-metering/openapi.domain-projection-review.yaml` 候选。私有候选 `employee_query` 已按公开上限 256 字符对齐，冻结前实测目录边界且不得截断；仍须核对 BFF 范围投影、授权游标和真实聚合。 |
 | 项目任务、需求评审、代码索引、研发任务 | 任务中心四项既有公开投影已补 `dashu-task/openapi.domain-projection-review.yaml` 独立候选；持久受理、审批权威、索引派发及原键重放待联合验收。不新增公开路径。 |
-| 工作流发布交接 | `POST /internal/v1/workflow-publication-targets/resolve` 与 `POST /internal/v1/workflow-publication-operations/lookup` 已有候选处理器和 Definition 交接设计，未纳入治理评审 OpenAPI 集。补入独立私有契约时分别明确只读目标解析和按原键查证；`ABSENT` 只在覆盖完整、确认无登记且无未决消费时返回，不能把超时当未受理。见 [Definition 交接设计](<../../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md>)。 |
+| 工作流发布交接 | `POST /internal/v1/workflow-publication-targets/resolve` 与 `POST /internal/v1/workflow-publication-operations/lookup` 已有候选处理器和 Definition 交接设计，未纳入治理评审 OpenAPI 集。补入独立私有契约时分别明确只读目标解析和按原键查证；`ABSENT` 只在覆盖完整、确认无登记且无未决消费时返回，不能把超时当未受理。见 [Definition 交接设计](<../../../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md>)。 |
 | 工作流运行判权与调试投影 | §5.0 已描述 `/internal/v1/workflow-runtime-authorizations`、`/internal/v1/workflow-debug-authorizations`、`/internal/v1/workflow-debug-inputs/read`，未纳入治理评审 OpenAPI 集。按各自调用方与受众补私有契约及拒绝用例，不合并为万能判权，也不映射为客户端 API。 |
 | `GET /internal/v1/diagnostic-links` | §7.5 已有文本设计，未纳入治理评审 OpenAPI 集。冻结前明确可见字段、各域查证引用和权限过滤；不以治理读接口复制日志或替代各域对账。 |
 | 自动发布、计划触发及统一任务筛选 | 自动发布先冻结内部触发契约，复用 §2 发布操作；定时计划归计划调度服务，任务中心受理触发；专用受理入口见任务中心增量；任务来源、引擎及关联筛选走 §4.0 增量。均不视为已注册接口，也不是首条 P0-BG 的新前置。 |

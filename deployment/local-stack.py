@@ -25,7 +25,7 @@ SERVICES = (
     ("harness-worker", "execution", None, None),
 )
 REPOSITORIES = {
-    "control-plane-api": "dashu-control-plane",
+    "control-plane-api": "dashu-control-panel",
     "identity-api": "dashu-identity",
     "governance-api": "dashu-governance",
     "harness-worker": "dashu-harness-worker",

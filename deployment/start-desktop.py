@@ -529,7 +529,7 @@ def check_task_list_wire(admin_only=False, task_peer_only=False):
                     listener.bind(("127.0.0.1", 0))
                     control_port = str(listener.getsockname()[1])
                 control_origin = "https://127.0.0.1:" + control_port
-                control_service = SERVICES / "access/dashu-control-plane"
+                control_service = SERVICES / "access/dashu-control-panel"
                 control_binary = root / "control-plane-api"
                 checked("build", [tool("go"), "-C", str(control_service), "build", "-o", str(control_binary), "./cmd/control-plane-api"])
                 control_env = dict(ENV, CONTROL_MODE="identity-pilot", CONTROL_LISTEN_PORT=control_port,
@@ -990,7 +990,7 @@ def main():
                 if name in os.environ:
                     control_env[name] = os.environ[name]
             start_or_reuse(sup, "control-plane-api", 55443, lambda: control_probe(certs), lambda: [
-                sup.build_go("control-plane-api", "access/dashu-control-plane", "./cmd/control-plane-api")], control_env)
+                sup.build_go("control-plane-api", "access/dashu-control-panel", "./cmd/control-plane-api")], control_env)
             start_or_reuse(sup, "vite", 1420, frontend_probe, lambda: [tool("node"), str(DESKTOP / "node_modules/vite/bin/vite.js"),
                            "--host", "127.0.0.1", "--port", "1420", "--strictPort"], ENV, DESKTOP)
             desktop_env = client_env(certs)

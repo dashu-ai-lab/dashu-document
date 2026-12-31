@@ -18,7 +18,7 @@ from urllib.parse import quote, urlencode
 ROOT = Path(__file__).resolve().parents[2]
 SERVICES = ROOT / "dashu-ai-services"
 SCHEMA = SERVICES / "governance/dashu-governance/schema"
-METER = SERVICES / "access/dashu-control-plane/schema/v4/metering_service.sql"
+METER = SERVICES / "access/dashu-control-panel/schema/v4/metering_service.sql"
 PORT = 55448
 TASK = (
     "001_task_runtime.sql", "002_task_claims.sql", "003_task_results.sql", "004_worker_claims.sql",

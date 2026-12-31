@@ -23,7 +23,7 @@ ROOT = DEPLOYMENT.parent.parent
 ACCESS = ROOT / 'dashu-ai-services' / 'access'
 SERVICE_MODULES = {
     'identity-api': ACCESS / 'dashu-identity',
-    'control-plane-api': ACCESS / 'dashu-control-plane',
+    'control-plane-api': ACCESS / 'dashu-control-panel',
 }
 SOURCE = DEPLOYMENT / 'local-oidc'
 HOST = '127.0.0.1'

@@ -6,11 +6,11 @@
 
 2026-12-25 通过设计评审；2026-12-26 将复审后的 Workflow Definition API 协议确认为正式版 V1.0，作为实现、跨域联签与联调基线。§2A 保留早期 W3 迁移对照，§2B 为当前定版增量。此次定版不改变既有 W1/W3 线规、其他服务的契约状态或首期范围，不代表目标 OpenAPI 已完成联签、新增能力已接线、联调已通过或生产已放行。
 
-以[总体技术方案 V3.5 图 2A、2B](<../../01-现行技术方案/大树总体技术方案-正式版-V3.5.md>)和[工作流定义服务技术方案 §2A–§7](<../../01-现行技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)为设计依据，结合[工作流引擎方案 §4、§7](<../../01-现行技术方案/大树工作流引擎技术方案-正式版-V1.0.md>)、[接口与事件设计规范](<../../02-约束与规范/03 - 接口与事件设计规范 V1.3.md>)和[统一错误码](<../../02-约束与规范/05 - 平台统一错误码规范 V1.2.md>)。运行接口见[Workflow Engine API](<大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>)。公开入口以控制面 API V1.0.10 §42A 为准。
+以[总体技术方案 V3.5 图 2A、2B](<../../01-技术方案/大树总体技术方案-正式版-V3.5.md>)和[工作流定义服务技术方案 §2A–§7](<../../01-技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)为设计依据，结合[工作流引擎方案 §4、§7](<../../01-技术方案/大树工作流引擎技术方案-正式版-V1.0.md>)、[接口与事件设计规范](<../../02-约束规范/03 - 接口与事件设计规范 V1.3.md>)和[统一错误码](<../../02-约束规范/05 - 平台统一错误码规范 V1.2.md>)。运行接口见[Workflow Engine API](<大树 Workflow Engine API 接口详细设计-正式版-V1.0.md>)。公开入口以控制面 API V1.0.10 §42A 为准。
 
-**正式封版结论：** 本次按技术方案复核内部契约，修正 §2.9 对账视图请求头适用范围并补齐正文、示例及机器契约的线规约束，已完成相关九份技术方案的时序与调用边界同步。32 项操作及本版已确认的设计内容正式定稿，维持 V1.0，作为后续编码、联签和验收的唯一现行 Definition API 设计基线；实质性接口变更须另行评审并通过 OpenSpec 管理。W1 基线 11 项、目标增量 21 项、首期禁用与公开入口范围均不变；设计态在线判权、执行读权及对账治理、异步发布委托恢复、迁入依赖判权和未冻结的私有线规、生产参数仍按相应条款联签，目标联调及生产放行另行验收。设计复核证据见[已归档的 OpenSpec 变更记录](<../../openspec/changes/archive/2026-12-27-workflow-definition-api/design.md>)，正式规格见[workflow-definition-api](<../../openspec/specs/workflow-definition-api/spec.md>)。
+**正式封版结论：** 本次按技术方案复核内部契约，修正 §2.9 对账视图请求头适用范围并补齐正文、示例及机器契约的线规约束，已完成相关九份技术方案的时序与调用边界同步。32 项操作及本版已确认的设计内容正式定稿，维持 V1.0，作为后续编码、联签和验收的唯一现行 Definition API 设计基线；实质性接口变更须另行评审并通过 OpenSpec 管理。W1 基线 11 项、目标增量 21 项、首期禁用与公开入口范围均不变；设计态在线判权、执行读权及对账治理、异步发布委托恢复、迁入依赖判权和未冻结的私有线规、生产参数仍按相应条款联签，目标联调及生产放行另行验收。设计复核证据见[已归档的 OpenSpec 变更记录](<../../../openspec/changes/archive/2026-12-27-workflow-definition-api/design.md>)，正式规格见[workflow-definition-api](<../../../openspec/specs/workflow-definition-api/spec.md>)。
 
-**封版后增量联签材料：** [D1–D6 待决契约及签认单](<../../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md>)已明确设计态在线判权、执行/对账证据截止、原发布授权引用恢复、迁入依赖授权、`DEF-TEST-01` 联调档及 W3 三字段受理兼容的推荐方案。D2 已同步未启用的机读治理候选，其余方案待各责任域实际签认后才进入活动契约；本版 32 项正式操作及目标联调状态不变。
+**封版后增量联签材料：** [D1–D6 待决契约及签认单](<../../../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md>)已明确设计态在线判权、执行/对账证据截止、原发布授权引用恢复、迁入依赖授权、`DEF-TEST-01` 联调档及 W3 三字段受理兼容的推荐方案。D2 已同步未启用的机读治理候选，其余方案待各责任域实际签认后才进入活动契约；本版 32 项正式操作及目标联调状态不变。
 
 ## 0. 逐接口评审与验收状态
 
@@ -834,7 +834,7 @@ Content-Type: application/json
 
 **W1 治理查证视图 `RECONCILIATION_POLICY`（待联签，不新增路径）。** 仅任务中心对账专用 mTLS 身份及 Definition 专用受众，显式带 `X-Workflow-Version-View: RECONCILIATION_POLICY`，以及本节四个坐标头（此分支第四头为对账推进纪元，不授执行权），按原 workflow_id/version_id 查询。禁止混用旧 grant、员工委托和执行身份。Definition 锁外向任务中心 A10 以自身专用受众核验 `RECONCILIATION_POLICY_READ`，转交已验证的调用工作负载标识与原 task/attempt/run/epoch/workflow/version 六坐标，不转发 Bearer；任务中心按自身持久绑定与独立对账资格校验，不再回调 Definition 或 Engine，不要求原执行权、租约或员工浏览资格仍有效。A10 请求字段为 `{phase,caller_workload_id,task_id,attempt_id,run_id,execution_epoch,workflow_id,version_id}`，成功完整回显并返回 `purpose,definition_digest,manifest_digest,policy_revision,checked_at,expires_at`；其他 A10 错误及时窗沿用公共线规。Definition 核对本地确切封存版本及双摘要、证据有效期后才返回。
 
-成功使用独立 `ReconciliationPolicyEnvelope`。按[封版后 D2 候选修订](<../../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md#d2-执行读权与治理查证同一路径不同凭据和证据截止>)，未启用的治理视图 200 data 严格为 `{task_id,attempt_id,run_id,execution_epoch,workflow_id,version_id,purpose,definition_digest,manifest_digest,policy_schema_version,policies,checked_at,expires_at}`。`task_id/attempt_id` 使用 1–128 字符 `[A-Za-z0-9_.:-]`；时间使用 UTC 六位微秒 `Z`。`checked_at` 取原 A10 证据时刻，`expires_at` 取 A10 原有效截止、当前凭据/政策界限及 `checked_at` 加本档最大年龄的最早值（`W1-TEST-01` 为 5 秒），不得刷新或延长；应用须验 `checked_at<expires_at` 且权威当前时间上界严格早于截止，任务中心签终态前重新检查有效性，过期按原意图重查。此修订仅同步隔离机器候选，非活动响应。`policies` 是确切封存版本的规范化失败/终止策略记录，元素 `{node_path,failure_policy,ancestor_policies}` 均必填；`node_path` 是封存稳定路径，`failure_policy` 包含该节点对明确失败、可信未执行的处理、重试边界、失败分支或整图终止的规则；`ancestor_policies` 按内到外顺序列出作用域及汇合/迭代失败传播规则（根节点无祖先则空数组）。策略值仅依据原 DSL、组件锁及原规则版本解释，不返回业务表达式正文、凭据、布局、完整 DSL 或输入。规范化策略具体枚举/结构与编码向量须按已封存语法联签；旧版本不能准确解释则拒绝，不以新策略替代。任务中心将 Engine 原 node_path 与策略记录及实际节点提交事实比对；无法确定整图必然失败时不签 FAILED。历史保留覆盖未决对账。错视图或混传 400003，错身份/无权/不可见及依赖故障按本节既有错误，不回退其他视图。既有三个响应分支不变，未联签不得启用此第四分支。
+成功使用独立 `ReconciliationPolicyEnvelope`。按[封版后 D2 候选修订](<../../../openspec/changes/archive/2026-12-28-workflow-definition-api-joint-contracts/design.md#d2-执行读权与治理查证同一路径不同凭据和证据截止>)，未启用的治理视图 200 data 严格为 `{task_id,attempt_id,run_id,execution_epoch,workflow_id,version_id,purpose,definition_digest,manifest_digest,policy_schema_version,policies,checked_at,expires_at}`。`task_id/attempt_id` 使用 1–128 字符 `[A-Za-z0-9_.:-]`；时间使用 UTC 六位微秒 `Z`。`checked_at` 取原 A10 证据时刻，`expires_at` 取 A10 原有效截止、当前凭据/政策界限及 `checked_at` 加本档最大年龄的最早值（`W1-TEST-01` 为 5 秒），不得刷新或延长；应用须验 `checked_at<expires_at` 且权威当前时间上界严格早于截止，任务中心签终态前重新检查有效性，过期按原意图重查。此修订仅同步隔离机器候选，非活动响应。`policies` 是确切封存版本的规范化失败/终止策略记录，元素 `{node_path,failure_policy,ancestor_policies}` 均必填；`node_path` 是封存稳定路径，`failure_policy` 包含该节点对明确失败、可信未执行的处理、重试边界、失败分支或整图终止的规则；`ancestor_policies` 按内到外顺序列出作用域及汇合/迭代失败传播规则（根节点无祖先则空数组）。策略值仅依据原 DSL、组件锁及原规则版本解释，不返回业务表达式正文、凭据、布局、完整 DSL 或输入。规范化策略具体枚举/结构与编码向量须按已封存语法联签；旧版本不能准确解释则拒绝，不以新策略替代。任务中心将 Engine 原 node_path 与策略记录及实际节点提交事实比对；无法确定整图必然失败时不签 FAILED。历史保留覆盖未决对账。错视图或混传 400003，错身份/无权/不可见及依赖故障按本节既有错误，不回退其他视图。既有三个响应分支不变，未联签不得启用此第四分支。
 
 **J02 策略投影候选 `policy_schema_version=1.0`（非 DSL 新语法）。** 只投影可准确识别的封存规则；不能无损表达的分支显式标为不可裁决。`node_path` 采用原定义的非空节点 ID 数组，按 §2B.5 的 1.1 路径比较规则逐段 UTF-8 升序排列，前缀在先；每个封存节点恰一条。`failure_policy` 严格为 `{rejected,not_executed,max_retries}`，前两项分别对应权威 `REJECTED`、`NOT_EXECUTED`，枚举 `FAIL_SCOPE|FAIL_GRAPH|FOLLOW_BRANCH|RETRY|UNRESOLVED`；`max_retries` 为原规则允许的额外尝试次数（非负安全整数，零表示无重试）。`ancestor_policies` 按内到外列全体封存祖先，每项 `{node_path,kind,on_child_failure}`，路径为严格前缀，`kind=SUBGRAPH|JOIN|ITERATION|LOOP`，传播枚举 `FAIL_SCOPE|FAIL_GRAPH|CONTINUE|UNRESOLVED`。不增设运行期缺省值。不能精确表达的条件、错误分类或重试耗尽行为一律标 `UNRESOLVED`；不可识别的封存版本仍按原规则拒绝。
 
@@ -1175,7 +1175,7 @@ Content-Type: application/json
 
 ## 2A. W3 创作台增量契约（候选，待冻结）
 
-本节仍记录 BFF → Engine 的候选接线。目标组件契约维护权威见[定义服务 §2A](<../../01-现行技术方案/大树工作流定义服务技术方案-正式版-V1.0.md#2a-组件定义库>)；未来由 Definition 聚合 Engine 能力后再评审下游切换，不把该目标视为当前报文或已接通接口。
+本节仍记录 BFF → Engine 的候选接线。目标组件契约维护权威见[定义服务 §2A](<../../01-技术方案/大树工作流定义服务技术方案-正式版-V1.0.md#2a-组件定义库>)；未来由 Definition 聚合 Engine 能力后再评审下游切换，不把该目标视为当前报文或已接通接口。
 
 | 外部方法与路径（`/api/v2` 下） | 请求 | 响应及权威映射 |
 |---|---|---|
@@ -1204,7 +1204,7 @@ W3 仍属候选：控制面仓库 `openapi.workflow-w3-review.yaml` 单独描述
 | `GET /workflow-components/{type}/versions/{node_version}` | Engine 必须提供 `contract_digest`，BFF 可选 | `200 {registry_revision,component}`；历史版本按权限读取，Engine 只读明确版本和摘要，不取得目录枚举权；摘要不符 `409001`。 |
 | `GET /workflow-components/{type}/versions/{node_version}/availability` | `contract_digest` 必填；环境从受信请求上下文取 | `200 {registry_revision,engine_revision,availability,sandbox_required,checks}`。目录、处理器、环境、授权必须分别给 `PASS/FAIL`；沙箱是否必需由确切声明及安全策略推导，不由调用方传入，所有代码组件均须检查。`sandbox_required:true` 仅接受沙箱 `PASS/FAIL`，`false` 只接受 `NOT_APPLICABLE`。任一检查失败则 `DISABLED`，所有必需项通过才 `AVAILABLE`；权威未知返回 `503002/503003`。不代表某一 DSL 所绑定资源已获授权。 |
 | `PUT /workflow-components/{type}/versions/{node_version}` | `Idempotency-Key`；`{expected_registry_revision,declaration:ComponentDeclaration}` | `201`，`Location: /internal/v1/workflow-components/{type}/versions/{node_version}` 指向新登记的确切版本；凭证据登记即发布。同一目录事务比较修订、插入不可变版本、切换当前指针并推进修订。版本占用或修订冲突 `409001`，不插入半成功条目；同键重放仍返回原结果。维护身份可读取同域目录的当前修订，不取得员工可用性权限。 |
-| `POST /workflow-components/{type}/versions/{node_version}/deprecations` | `Idempotency-Key`；`reason,expected_registry_revision` | **仅保留目标契约，首期不装配、不授予调用权限。** 待[定义服务 §3](<../../01-现行技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)门禁验收后，`200` 标记 `DEPRECATED`；若为当前版本清除指针，不回退旧版；修订冲突 `409001`。 |
+| `POST /workflow-components/{type}/versions/{node_version}/deprecations` | `Idempotency-Key`；`reason,expected_registry_revision` | **仅保留目标契约，首期不装配、不授予调用权限。** 待[定义服务 §3](<../../01-技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)门禁验收后，`200` 标记 `DEPRECATED`；若为当前版本清除指针，不回退旧版；修订冲突 `409001`。 |
 
 目标 BFF 目录读由 Definition 提供；历史 `workflow-node-capabilities` 响应不能原地改形。页面可并行查询已展示条目的实时可用性，或由 BFF 聚合；Definition 按页批量复核 Engine 能力时使用 Engine 专用能力查询，不以 N 次客户端读替代封存/发布检查。Engine 不返回组件 Schema。能力批查使用 Definition 专用受众＋mTLS；按 `type,node_version,contract_digest` 检查请求与回包同长度、同顺序、逐项吻合，缺项、重复、错序、非法枚举或与 `sandbox_required` 不符均视为依赖结果不可判定，返回 `503002/503003`，不返回部分可用或从历史结果推导 PASS；代码节点另验语言、执行隔离配置和按节点尝试独立沙箱，不能靠目录已发布或历史成功记录放行。权限、资源与能力都须在运行前再次判定。
 
@@ -1368,7 +1368,7 @@ Content-Type: application/json
 
 - 分支规则：两阶段均须使用调试准入专用受众＋任务中心 mTLS，不能用投影、控制面或发布身份互换。`OPEN` 请求传 `{state,version_id,scope}`，必带原员工 `X-Task-Delegation`（缺失 `400002`）；Definition 在线判权并在同一事务内检查迁入/归档门禁和登记在途。`CLOSED` 传 `{state,evidence_ref}`，不使用员工委托，仅接受同任务中心工作负载；Definition 以专用查证身份从任务中心读回原员工、环境、工作流、确切版本及规范范围一致的终态或永久拒绝证据；拒绝凭证要求任务中心已持久化“不能再受理”的状态，不能用查无记录代替。`200 {admission_id,state}` 返回当前门禁状态，即便重放早先的 OPEN 也不返回过期许可。关闭后不得重开，重试按原意图查证；掉线、过期和未知结果不自动释放。任务中心在持有 OPEN 的情况下，从同一意图原子生成任务与派发、或写入拒绝，不允许换 ID 绕过。
 
-**目标外部接线：** 公开 `/api/v2` 操作以[控制面正式 API §42A 的显式白名单和独立目标候选](<../01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>)为准，不能从内部路径换前缀推导。组件登记/弃用、调试投影、治理视图和两类受理门禁不开放外部路径。个人空间初始化由 BFF 在首次进入时触发。既有 `/api/v2/.../debug-runs` 保持响应和 `Location`；仅目标版放开 `scope` 并交任务中心。控制面目标契约见 `dashu-ai-services/access/dashu-control-plane/openapi.workflow-target-review.yaml`，在独立候选中声明 W1/目标创作台、空间、成员、迁入、归档、组件读及调试；个人空间初始化仅 BFF 内部触发。节点可用性只允许员工委托，组件登记、弃用及内部发布/调试身份不暴露。公开请求只使用控制面认证，不透传浏览器提交的派发凭据、员工身份或服务受众。正式启用前联合冻结权限动作和接线，保持旧控制面 W1 与旧 W3 文件不变。内部 Bearer 认证失败、动作拒绝与对象隐藏按 §1 分类；已认证的动作拒绝不触发重新登录。
+**目标外部接线：** 公开 `/api/v2` 操作以[控制面正式 API §42A 的显式白名单和独立目标候选](<../01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>)为准，不能从内部路径换前缀推导。组件登记/弃用、调试投影、治理视图和两类受理门禁不开放外部路径。个人空间初始化由 BFF 在首次进入时触发。既有 `/api/v2/.../debug-runs` 保持响应和 `Location`；仅目标版放开 `scope` 并交任务中心。控制面目标契约见 `dashu-ai-services/access/dashu-control-panel/openapi.workflow-target-review.yaml`，在独立候选中声明 W1/目标创作台、空间、成员、迁入、归档、组件读及调试；个人空间初始化仅 BFF 内部触发。节点可用性只允许员工委托，组件登记、弃用及内部发布/调试身份不暴露。公开请求只使用控制面认证，不透传浏览器提交的派发凭据、员工身份或服务受众。正式启用前联合冻结权限动作和接线，保持旧控制面 W1 与旧 W3 文件不变。内部 Bearer 认证失败、动作拒绝与对象隐藏按 §1 分类；已认证的动作拒绝不触发重新登录。
 
 | HTTP / 平台错误码 | 触发条件 | 调用方处理 |
 | --- | --- | --- |
@@ -2299,7 +2299,7 @@ Content-Type: application/json
 **响应约定**
 
 - 成功与行为：**仅保留目标契约，首期不装配、不授予调用权限。
-- 成功与行为（续）：** 待[定义服务 §3](<../../01-现行技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)门禁验收后，`200` 标记 `DEPRECATED`；
+- 成功与行为（续）：** 待[定义服务 §3](<../../01-技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)门禁验收后，`200` 标记 `DEPRECATED`；
 - 成功与行为（续）：若为当前版本清除指针，不回退旧版；
 - 成功与行为（续）：修订冲突 `409001`。
 
